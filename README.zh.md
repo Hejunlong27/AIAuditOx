@@ -4,6 +4,8 @@
 
 > 一切审计程序皆可 Skill 化。
 
+> **开发进度**：[查看当前状态与后续路线（2026-11-29）](./auditox/PROGRESS.zh.md)
+
 审小牛 AIAuditOx HARNESS 是一套面向审计项目组的本地 AI Audit Harness。它把审计程序逻辑、确定性执行工具、项目数据库、证据链和复核留痕组织在同一个工作区中，既能作为审计人员的工作台，也能作为其他 Agent 可调用的本地审计能力层。
 
 ## 为什么做
@@ -234,6 +236,7 @@ npx pnpm@11.28.5 exec oxlint packages/extensions/auditox-local-services/src `
 
 ## 文档
 
+- [开发进度与后续路线](./auditox/PROGRESS.zh.md)
 - [启动与配置](./auditox/README.zh.md)
 - [Skill × Tool 融合架构](./auditox/SKILL-TOOL-ARCHITECTURE.zh.md)
 - [财务数据包与项目数据库](./auditox/DATA-PACKAGE-ARCHITECTURE.zh.md)

@@ -4,6 +4,8 @@
 
 > Every audit procedure can become a Skill.
 
+> **Development progress**: [Current status and roadmap (2026-11-29)](./auditox/PROGRESS.zh.md)
+
 AuditOx AIAuditOx HARNESS is a local-first AI audit harness for audit engagement teams. It combines audit procedure logic, deterministic execution tools, project data, evidence and review traceability in one workspace. It is both an auditor desktop workspace and a local audit capability layer for other agents.
 
 ## Why AuditOx
@@ -185,6 +187,7 @@ npx pnpm@11.28.5 exec vitest run `
 
 ## Documentation
 
+- [Development progress and roadmap (Chinese)](./auditox/PROGRESS.zh.md)
 - [Chinese README](./README.zh.md)
 - [Skill × Tool architecture](./auditox/SKILL-TOOL-ARCHITECTURE.zh.md)
 - [Financial data package architecture](./auditox/DATA-PACKAGE-ARCHITECTURE.zh.md)
