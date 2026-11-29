@@ -22,7 +22,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 're
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import clsx from 'clsx'
 import {
-  FishLogo, IconAppsAddOutlineRegular, IconNewChatOutlineMedium, IconNewChatOutlineRegular,
+  IconAppsAddOutlineRegular, IconNewChatOutlineMedium, IconNewChatOutlineRegular,
   IconPanelLeftOutlineRegular, IconPinFillRegular, focusWithoutRing, isBehindModal, isDarwinDesktop, Menu, ShortcutKeys, Toast,
   Tooltip, useModalLayer, writeClipboard,
 } from '@deepseek-ai/dsh-client-ui-primitives'
@@ -48,6 +48,15 @@ function localBuildVersion(): string | undefined {
     + (process.env.DSH_CLIENT_GIT_DIRTY === 'true' ? '-dirty' : '')
 }
 
+/** Neutral AuditOx fallback shown before the product brand plug-in mounts. */
+function AuditGlyph({ size }: { size: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="1.5" y="1.5" width="21" height="21" rx="5.5" fill="#14547F" />
+    <path d="M6.1 8.9c0-2 1.5-3.4 3.2-3.4M17.9 8.9c0-2-1.5-3.4-3.2-3.4" stroke="#F0E0BF" strokeWidth="1.35" strokeLinecap="round" />
+    <path d="M8.2 7.8h7.6c.9 0 1.7.8 1.7 1.7v3.7c0 2.8-2.4 5-5.5 5s-5.5-2.2-5.5-5V9.5c0-.9.8-1.7 1.7-1.7Z" fill="#FFFFFF" />
+    <path d="m9.6 12.8 1.9 1.9 3.6-3.8" stroke="#A8792A" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+}
 type PanelRowProps =
   Pick<SidebarPanelMetadata, 'id' | 'label'>
   & Pick<SidebarSectionOwnerProps, 'wide'>
@@ -249,7 +258,7 @@ export function SidebarRoot({
   }
 
   const darwinDesktop = isDarwinDesktop()
-  // Rail resting state is the whale mark; hovering swaps in the panel icon
+  // Rail resting state is the AuditOx mark; hovering swaps in the panel icon
   // (the expand affordance, figma sidebar-hover flow). Expanded it is a plain
   // panel icon.
   const toggle = (
@@ -265,7 +274,7 @@ export function SidebarRoot({
       >
         {!wide && !windowsTitlebar && (
           <span className={css.railMark} aria-hidden="true">
-            {renderSlot('sidebar.brand.mark', { size: 24 }, { fallback: <FishLogo size={24} /> })}
+            {renderSlot('sidebar.brand.mark', { size: 24 }, { fallback: <AuditGlyph size={24} /> })}
           </span>
         )}
         {/* Rail icons render at 18 (figma rail spec); expanded keeps the glyph-native sizes. */}
@@ -296,7 +305,7 @@ export function SidebarRoot({
       {/* macOS hiddenInset titlebar: the strip shares the row with the
           traffic lights and keeps the toggle at the sidebar's top-right. */}
       {darwinDesktop && <div className={css.topStrip} data-window-drag>{toggle}</div>}
-      <div className={css.logoRow} data-window-drag>
+      <div className={css.logoRow} data-window-drag data-sidebar-brand-row>
         {/* Expanded, the brand doubles as a New Session shortcut while the
             access snapshot allows `session/create` — except on
             macOS, where it stays part of the logo row's window-drag surface
@@ -309,8 +318,9 @@ export function SidebarRoot({
               <span className={css.brandMark}>
                 {renderSlot('sidebar.brand.mark', { size: 24 }, {
                   fallback: buildVersion === undefined
-                    ? <FishLogo size={24} />
-                    : <span className={css.copyVersion} data-copy-version onClick={copyVersion(buildVersion)}><FishLogo size={24} /></span>,
+                    ? <AuditGlyph size={24} />
+                    : <span className={css.copyVersion} data-copy-version
+                      onClick={copyVersion(buildVersion)}><AuditGlyph size={24} /></span>,
                 })}
               </span>
               <span className={css.brandName}>
@@ -383,7 +393,7 @@ export function SidebarRoot({
           data-sidebar-scrollport={wide ? '' : undefined}
         >
           {panels.length > 0 && (
-            <nav className={css.panelList} aria-label={t('panels.label')}>
+            <nav className={css.panelList} data-sidebar-panel-list aria-label={t('panels.label')}>
               {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
                 <PanelRow
                   key={id}

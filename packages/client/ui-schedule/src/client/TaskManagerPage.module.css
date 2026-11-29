@@ -1594,3 +1594,38 @@
   min-height: 280px;
   box-sizing: border-box;
 }
+
+/* Full-screen typography step for high-resolution desktop work. */
+@media (min-width: 1500px) {
+  .pageContent { max-width: calc(1320px + 2 * clamp(24px, 4vw, 48px)); }
+  .filterTab { font-size: 15px; }
+  .workspaceMenuItem,
+  .editorField,
+  .instruction { font-size: 15px; }
+  .recommendationTitle { font-size: 15px; }
+  .recommendationDescription,
+  .recommendationWhen { font-size: 14px; line-height: 22px; }
+  .tile { width: 44px; height: 44px; }
+  .tileGlyph { width: 22px; height: 22px; }
+}
+
+
+.productVersion {
+  position: fixed;
+  left: 18px;
+  bottom: 14px;
+  z-index: 20;
+  padding: 4px 7px;
+  border: 1px solid var(--auditox-border, rgba(13, 31, 45, .075));
+  border-radius: 7px;
+  color: var(--auditox-text-tertiary, #7B93A3);
+  background: color-mix(in srgb, var(--auditox-surface, #fff) 72%, transparent);
+  font-family: var(--dsh-font-family-code-default);
+  font-size: 9px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (max-width: 900px) { .productVersion { display: none; } }
+@media (min-width: 1800px) { .pageHeading > h1 { font-size: 28px; line-height: 38px; } }
+body[data-ds-dark-theme] .productVersion { border-color: var(--auditox-border, rgba(203, 216, 226, .13)); background: rgba(13, 31, 45, .72); }

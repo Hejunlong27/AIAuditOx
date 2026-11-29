@@ -152,3 +152,43 @@ export function DumbbellGlyph(props: TileGlyphProps): ReactNode {
     </Glyph>
   )
 }
+
+/** Envelope with a tracking check: confirmation and courier follow-up. */
+export function ConfirmationTrackGlyph(props: TileGlyphProps): ReactNode {
+  return <Glyph {...props}><path data-fill="" d="M3 5.5H15A1.5 1.5 0 0 1 16.5 7V12A1.5 1.5 0 0 1 15 13.5H3A1.5 1.5 0 0 1 1.5 12V7A1.5 1.5 0 0 1 3 5.5Z"/><path d="m2.2 7 6.3 4 6.3-4M13.2 16.3l1.5 1.5 3-3.5"/></Glyph>
+}
+
+/** Document with a checklist: audit document requests. */
+export function DocumentRequestGlyph(props: TileGlyphProps): ReactNode {
+  return <Glyph {...props}><path data-fill="" d="M5 2.5H13L17 6.5V17.5H5A1.5 1.5 0 0 1 3.5 16V4A1.5 1.5 0 0 1 5 2.5Z"/><path d="M13 2.8V7H17M6.5 10.5H13M6.5 13.5H11.5"/><path d="m6.5 16 1.2 1.1 2-2.2"/></Glyph>
+}
+
+/** Two ledgers connected by a balancing mark: bank reconciliation. */
+export function BankReconcileGlyph(props: TileGlyphProps): ReactNode {
+  return <Glyph {...props}><path data-fill="" d="M2.5 5.5H8V16.5H2.5Z"/><path data-fill="" d="M12 3.5H17.5V14.5H12Z"/><path d="M4.5 8H6.2M4.5 11H6.2M14 6H15.7M14 9H15.7M14 12H15.7"/><path d="M9.5 10H11.5M10.2 8.7 11.5 10 10.2 11.3"/></Glyph>
+}
+
+/** Receipt and matching document: invoice-to-sales reconciliation. */
+export function InvoiceMatchGlyph(props: TileGlyphProps): ReactNode {
+  return <Glyph {...props}><path data-fill="" d="M4 2.5H10.5L14 6V17.5H4Z"/><path d="M10.5 2.8V6.2H14M6.2 9H11.6M6.2 12H10M6.2 15H9"/><circle data-fill="" cx="15" cy="14" r="3"/><path d="m13.8 14 1 1 1.8-2"/></Glyph>
+}
+
+/** Ageing columns: accounts receivable bucket review. */
+export function AgeingReviewGlyph(props: TileGlyphProps): ReactNode {
+  return <Glyph {...props}><path d="M2.5 17.5H17.5M4 17V12M8 17V9M12 17V6M16 17V3.5"/><path data-fill="" d="M3 14H5.5V17H3ZM7 11H9.5V17H7ZM11 8H13.5V17H11ZM15 5H17.5V17H15Z"/></Glyph>
+}
+
+/** Stacked inventory boxes with a count mark. */
+export function InventoryCountGlyph(props: TileGlyphProps): ReactNode {
+  return <Glyph {...props}><path data-fill="" d="M3 6.5 7 4.5 11 6.5 7 8.5ZM3 6.5V11.5L7 13.5 11 11.5V6.5M3 11.5 7 9.5 11 11.5"/><path data-fill="" d="m9 12 4-2 4 2-4 2ZM9 12v5l4 2 4-2v-5M9 12l4 2 4-2"/><path d="m12.2 14 1.2 1.2 2.2-2.4"/></Glyph>
+}
+
+/** Calendar with a following-arrow: subsequent events. */
+export function SubsequentEventGlyph(props: TileGlyphProps): ReactNode {
+  return <Glyph {...props}><path data-fill="" d="M4.5 4H15.5A1.5 1.5 0 0 1 17 5.5V16A1.5 1.5 0 0 1 15.5 17.5H4.5A1.5 1.5 0 0 1 3 16V5.5A1.5 1.5 0 0 1 4.5 4Z"/><path d="M3 8H17M7 2.5V5.5M13 2.5V5.5M7 12H10M11 15H14M12.5 13.5 14 15l-1.5 1.5"/></Glyph>
+}
+
+/** Clipboard with review checks: engagement review actions. */
+export function EngagementReviewGlyph(props: TileGlyphProps): ReactNode {
+  return <Glyph {...props}><path data-fill="" d="M6 4H8A2 2 0 0 1 12 4H14A1.5 1.5 0 0 1 15.5 5.5V17A1.5 1.5 0 0 1 14 18.5H6A1.5 1.5 0 0 1 4.5 17V5.5A1.5 1.5 0 0 1 6 4Z"/><path d="M8.5 7.5H12M8.5 11H13.5M8.5 14.5H11.5M6 16.4l1.2 1.1 2-2.2"/></Glyph>
+}

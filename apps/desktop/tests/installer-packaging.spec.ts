@@ -57,6 +57,9 @@ describe('installer preparation preserves application dependencies', () => {
         expect(expandMacro(config.nsis.uninstallDisplayName, null, appInfo, {}, false)).toBe('审小牛AIAuditOx HARNESS')
         expect(config.nsis.installerLanguages).toEqual(readInstallerLocales().map(locale => locale.id))
       }
+      const overlay = config.extraResources.find(resource => resource.to === 'auditox-overlay.yml')
+      expect(overlay).toBeDefined()
+      expect(readFileSync(overlay!.from, 'utf8')).toContain('AIAuditOx managed product overlay')
       const aboutIcon = config.extraResources.find(resource => resource.to === 'icon.png')
       expect(aboutIcon).toBeDefined()
       expect(readFileSync(aboutIcon!.from)).toEqual(readFileSync(new URL('../resources/icon-windows.png', import.meta.url)))

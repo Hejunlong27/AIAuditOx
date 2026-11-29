@@ -351,6 +351,7 @@ export function TaskManagerPage(props: TaskManagerPageProps) {
         onDeleted={closeDetails}
         onClose={closeDetails}
       />}
+      <span className={css.productVersion} aria-label={`AIAuditOx v${process.env.DSH_CLIENT_VERSION ?? 'DEV'}`}>AIAuditOx v{process.env.DSH_CLIENT_VERSION ?? 'DEV'}</span>
       <Modal
         className={css.confirmDialog as string}
         contentClassName={css.confirmContent as string}

@@ -1,10 +1,12 @@
 /** AuditOx browser identity: branded slots, paper-ledger tokens and blank-home artwork. */
+import { createElement } from 'react'
 import globalCss from './AuditOxGlobal.css?inline'
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
+import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { SidebarRightTabDefinition } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { ThemeTokenOverrides } from '@deepseek-ai/dsh-client-ui-theme/client'
@@ -12,9 +14,10 @@ import { AuditOxBrandMark, AuditOxBrandName, AuditOxHeroMark } from './brand/Bra
 import { AuditOxHomeFrame } from './brand/HomeFrame.tsx'
 import { AuditDossier, AuditDossierTitle } from './AuditDossier.tsx'
 import { AuditDossierButton } from './AuditDossierButton.tsx'
+import { AuditOxShellHeader } from './AuditOxShellHeader.tsx'
 
 /** Client services consumed by the brand contribution. */
-export const inject = ['slots', 'theme', 'sidebarRight', 'sidebarRightTabs']
+export const inject = ['slots', 'theme', 'sidebarRight', 'sidebarRightTabs', 'layout']
 
 const DOSSIER_ID = '@deepseek-ai/dsh-client-ui-brand-auditox:dossier'
 const DOSSIER_KIND = 'auditox-dossier'
@@ -54,6 +57,9 @@ export function apply(ctx: ClientContext): void {
   ctx.effect(
     () => ctx.theme.overrideTokens('@deepseek-ai/dsh-client-ui-brand-auditox', TOKENS),
     'ui-brand-auditox: titanium blue palette',
+  )
+  ctx.slots.inject('shell.header', () =>
+    ctx.slots.register({ name: 'shell.header', id: 'auditox-global-header', order: 10 }, () => createElement(AuditOxShellHeader, { layout: ctx.layout })),
   )
   ctx.slots.inject('sidebar.brand.mark', () =>
     ctx.slots.register({ name: 'sidebar.brand.mark' }, AuditOxBrandMark),

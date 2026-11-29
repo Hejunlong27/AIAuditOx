@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-brand-auditox",
-  "description": "AuditOx paper-ledger brand, palette and home artwork for DeepSeek Harness",
+  "description": "AuditOx paper-ledger brand, cockpit header, palette and home artwork for AIAuditOx",
   "version": "0.2.3-alpha.2",
   "repository": {
     "type": "git",

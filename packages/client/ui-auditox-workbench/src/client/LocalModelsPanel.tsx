@@ -113,17 +113,22 @@ export function LocalModelsPanel(_props: PropsRuntime<'main'>): ReactNode {
     }
   }
 
-  const installCatalogModel = async (name: string): Promise<void> => {
+  const installCatalogModel = async (model: SystemState['models'][number]): Promise<void> => {
     if (busy) return
-    setBusy(name)
-    setMessage(`正在下载 ${name}…`)
+    if (model.runtime === 'paddleocr') {
+      setError('')
+      setMessage(`${model.name} 由 doc-ocr-extract 技能管理。请先在技能中心安装该技能，再运行 scripts/env_check.py 完成本地 OCR 环境自检；首次识别会自动下载约 140 MB 的 PP-OCRv6 模型。`)
+      return
+    }
+    setBusy(model.id)
+    setMessage(`正在下载 ${model.name}…`)
     setError('')
     try {
       const result = await apiJson<{ ok: boolean; log: string }>('/auditox/api/models/pull', {
         method: 'POST',
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name: model.id }),
       })
-      setMessage(result.ok ? `${name} 安装完成` : `${name} 安装失败`)
+      setMessage(result.ok ? `${model.name} 安装完成` : `${model.name} 安装失败`)
       await refresh()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause))
@@ -173,8 +178,11 @@ export function LocalModelsPanel(_props: PropsRuntime<'main'>): ReactNode {
 
   const hw = system.hardware
   const gpuText = hw.gpus.length
-    ? hw.gpus.map(gpu => `${gpu.name}${gpu.memoryGb ? ` · ${gpu.memoryGb.toFixed(1)} GB` : ''}`).join(' / ')
-    : '未检测到独立显卡'
+    ? hw.gpus.map(gpu => `${gpu.name}${gpu.memoryGb ? ` · ${gpu.memoryGb.toFixed(1)} GB 显存` : ' · 显存未知'}`).join(' / ')
+    : '未检测到可用显卡'
+  const integratedOnly = hw.gpus.length === 0 || !hw.gpus.some(gpu =>
+    (gpu.memoryGb ?? 0) > 0 && !/intel|uhd|iris|radeon.*graphics|vega.*graphics|integrated/i.test(gpu.name))
+  const totalVram = hw.gpus.reduce((sum, gpu) => sum + (gpu.memoryGb ?? 0), 0)
   const connected = system.connection.reachable
   const statusText = connected
     ? `${system.connection.protocol === 'ollama' ? 'Ollama' : '模型服务'}已连接`
@@ -273,10 +281,26 @@ export function LocalModelsPanel(_props: PropsRuntime<'main'>): ReactNode {
 
       <section className={css.hardwareGrid}>
         <div><span>处理器</span><strong>{hw.cpu}</strong><small>{hw.cores} 核 · {hw.platform}/{hw.arch}</small></div>
-        <div><span>内存</span><strong>{hw.memoryGb.toFixed(1)} GB</strong><small>当前可用 {hw.freeMemoryGb.toFixed(1)} GB</small></div>
-        <div><span>显卡</span><strong>{gpuText}</strong><small>{system.environment.platform}</small></div>
-        <div><span>磁盘</span><strong>{hw.diskFreeGb.toFixed(1)} GB 可用</strong><small>{system.importRoot}</small></div>
+        <div>
+          <span>内存需求</span><strong>{hw.memoryGb.toFixed(1)} GB 总内存</strong>
+          <small>当前可用 {hw.freeMemoryGb.toFixed(1)} GB · 语言模型建议 8 GB 起</small>
+        </div>
+        <div>
+          <span>显卡 / 显存需求</span><strong>{gpuText}</strong>
+          <div className={css.gpuSummary}>
+            <span>{totalVram > 0 ? `合计 ${totalVram.toFixed(1)} GB 显存` : '未读取到显存'}</span>
+            <span>{integratedOnly ? '集成显卡 / CPU 模式' : '独立显卡可用'}</span>
+          </div>
+        </div>
+        <div>
+          <span>磁盘</span><strong>{hw.diskFreeGb.toFixed(1)} GB 可用</strong>
+          <small title={system.importRoot}>{system.importRoot}</small>
+        </div>
       </section>
+      {integratedOnly && <div className={css.hardwareNotice}>
+        未检测到可用的独立显卡。OCR 可在 CPU 和集成显卡上稳定运行；Qwen3.5 语言模型仍可工作，
+        但生成速度会明显降低，建议优先选择 2B / 4B 的 Q4 量化版本。
+      </div>}
 
       <div className={css.sectionTitle}><div><h2>推荐模型</h2></div></div>
 
@@ -284,7 +308,7 @@ export function LocalModelsPanel(_props: PropsRuntime<'main'>): ReactNode {
         {system.models.map(model => (
           <article key={model.id} className={`${css.modelCard} ${model.recommended ? css.modelRecommended : ''}`}>
             <div className={css.modelTop}>
-              <span className={css.modelKind}>{model.kind === 'vision' ? '图像识别' : '语言推理'}</span>
+              <span className={css.modelKind}>{model.kind === 'ocr' ? '本地 OCR' : '语言推理'}</span>
               {model.recommended && <span className={css.badge}>推荐</span>}
               {model.installed && <span className={css.installedBadge}>已安装</span>}
             </div>
@@ -292,16 +316,17 @@ export function LocalModelsPanel(_props: PropsRuntime<'main'>): ReactNode {
             <p>{model.description}</p>
             <div className={css.modelFacts}>
               <span>{model.parameters} · {model.quantization}</span>
-              <span>约 {model.sizeGb} GB</span>
-              <span>建议 {model.recommendedRamGb} GB 内存</span>
+              <span>下载约 {model.sizeGb} GB</span>
+              <span>内存：最低 {model.minRamGb} GB / 建议 {model.recommendedRamGb} GB</span>
+              <span>{model.kind === 'ocr' ? '显存：可选，CPU 优先' : `显存：最低 ${model.minVramGb} GB / 建议 ${model.recommendedVramGb} GB`}</span>
             </div>
             <div className={model.compatible ? css.fitOk : css.fitWarn}>{model.reason}</div>
             <div className={css.modelActions}>
               <button className={css.primaryButton} disabled={!model.compatible || Boolean(busy)}
-                onClick={() => { void installCatalogModel(model.id) }}>
-                {busy === model.id ? '下载中…' : model.installed ? '重新下载' : '下载安装'}
+                onClick={() => { void installCatalogModel(model) }}>
+                {busy === model.id ? '下载中…' : model.runtime === 'paddleocr' ? '查看配置方式' : model.installed ? '重新下载' : '下载安装'}
               </button>
-              <a href={model.mirrorSearchUrl} target="_blank" rel="noreferrer">国内镜像</a>
+              <a href={model.mirrorSearchUrl} target="_blank" rel="noreferrer">{model.runtime === 'paddleocr' ? 'PaddleOCR 镜像' : '国内镜像'}</a>
             </div>
           </article>
         ))}

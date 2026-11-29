@@ -69,13 +69,15 @@ export interface SystemState {
   models: Array<{
     id: string
     name: string
-    kind: 'llm' | 'vision'
+    kind: 'llm' | 'ocr'
+    runtime: 'ollama' | 'paddleocr'
     parameters: string
     quantization: string
     sizeGb: number
     minRamGb: number
     recommendedRamGb: number
     minVramGb: number
+    recommendedVramGb: number
     description: string
     mirrorSearchUrl: string
     installed: boolean

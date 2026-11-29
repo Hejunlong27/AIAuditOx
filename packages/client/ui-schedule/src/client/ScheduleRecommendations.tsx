@@ -3,20 +3,20 @@ import { useId, type ReactNode } from 'react'
 import { Button, IconClockOutlineRegular, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { TaskManagerKey } from './task-manager-locales.ts'
 import {
-  BranchGlyph, CalendarCheckGlyph, CloudSunGlyph, DumbbellGlyph, IssueGlyph, NewspaperGlyph, PluginCheckGlyph,
-  SunriseGlyph, type TileGlyphProps,
+  AgeingReviewGlyph, BankReconcileGlyph, ConfirmationTrackGlyph, DocumentRequestGlyph,
+  EngagementReviewGlyph, InventoryCountGlyph, InvoiceMatchGlyph, SubsequentEventGlyph, type TileGlyphProps,
 } from './RecommendationArtwork.tsx'
 import css from './TaskManagerPage.module.css'
 
 const RECOMMENDATIONS = [
-  { id: 'dailyBrief', Glyph: SunriseGlyph },
-  { id: 'weeklyReview', Glyph: CalendarCheckGlyph },
-  { id: 'issueScan', Glyph: IssueGlyph },
-  { id: 'pluginCompat', Glyph: PluginCheckGlyph },
-  { id: 'topicTracking', Glyph: NewspaperGlyph },
-  { id: 'branchCleanup', Glyph: BranchGlyph },
-  { id: 'weather', Glyph: CloudSunGlyph },
-  { id: 'workout', Glyph: DumbbellGlyph },
+  { id: 'dailyBrief', Glyph: ConfirmationTrackGlyph },
+  { id: 'weeklyReview', Glyph: DocumentRequestGlyph },
+  { id: 'issueScan', Glyph: BankReconcileGlyph },
+  { id: 'pluginCompat', Glyph: InvoiceMatchGlyph },
+  { id: 'topicTracking', Glyph: AgeingReviewGlyph },
+  { id: 'branchCleanup', Glyph: InventoryCountGlyph },
+  { id: 'weather', Glyph: SubsequentEventGlyph },
+  { id: 'workout', Glyph: EngagementReviewGlyph },
 ] as const satisfies readonly { readonly id: string; readonly Glyph: (props: TileGlyphProps) => ReactNode }[]
 
 /** Props of the recommendation section. */

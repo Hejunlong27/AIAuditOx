@@ -35,13 +35,15 @@ let ollamaProcess: ChildProcess | undefined
 interface ModelSpec {
   id: string
   name: string
-  kind: 'llm' | 'vision'
+  kind: 'llm' | 'ocr'
+  runtime: 'ollama' | 'paddleocr'
   parameters: string
   quantization: string
   sizeGb: number
   minRamGb: number
   recommendedRamGb: number
   minVramGb: number
+  recommendedVramGb: number
   description: string
   mirrorSearchUrl: string
 }
@@ -49,39 +51,33 @@ interface ModelSpec {
 const MODEL_CATALOG: readonly ModelSpec[] = [
   {
     id: 'qwen3.5:2b', name: 'Qwen3.5 2B', kind: 'llm', parameters: '2B', quantization: 'Q4',
-    sizeGb: 1.8, minRamGb: 6, recommendedRamGb: 8, minVramGb: 2,
+    sizeGb: 1.8, minRamGb: 6, recommendedRamGb: 8, minVramGb: 2, recommendedVramGb: 4, runtime: 'ollama',
     description: '低配置笔记本的轻量语言模型。',
     mirrorSearchUrl: 'https://modelscope.cn/models?name=Qwen3.5-2B',
   },
   {
     id: 'qwen3.5:4b', name: 'Qwen3.5 4B', kind: 'llm', parameters: '4B', quantization: 'Q4',
-    sizeGb: 3.2, minRamGb: 8, recommendedRamGb: 12, minVramGb: 4,
+    sizeGb: 3.2, minRamGb: 8, recommendedRamGb: 12, minVramGb: 4, recommendedVramGb: 6, runtime: 'ollama',
     description: '默认语言模型，适合中文问答、计划与底稿初稿。',
     mirrorSearchUrl: 'https://modelscope.cn/models?name=Qwen3.5-4B',
   },
   {
     id: 'qwen3.5:9b', name: 'Qwen3.5 9B', kind: 'llm', parameters: '9B', quantization: 'Q4',
-    sizeGb: 6.1, minRamGb: 16, recommendedRamGb: 24, minVramGb: 6,
+    sizeGb: 6.1, minRamGb: 16, recommendedRamGb: 24, minVramGb: 6, recommendedVramGb: 10, runtime: 'ollama',
     description: '适合较长上下文和复杂推理。',
     mirrorSearchUrl: 'https://modelscope.cn/models?name=Qwen3.5-9B',
   },
   {
-    id: 'qwen2.5vl:3b', name: 'Qwen2.5-VL 3B', kind: 'vision', parameters: '3B', quantization: 'Q4',
-    sizeGb: 3.4, minRamGb: 12, recommendedRamGb: 16, minVramGb: 6,
-    description: '合同、发票、票据和扫描件识别。',
-    mirrorSearchUrl: 'https://modelscope.cn/models?name=Qwen2.5-VL-3B',
+    id: 'paddleocr:pp-ocrv6', name: 'PaddleOCR PP-OCRv6', kind: 'ocr', parameters: '轻量 OCR', quantization: '本地模型',
+    sizeGb: 0.14, minRamGb: 4, recommendedRamGb: 8, minVramGb: 0, recommendedVramGb: 0, runtime: 'paddleocr',
+    description: '文字检测与识别：银行流水、发票、票据、审批单和制式扫描件。',
+    mirrorSearchUrl: 'https://modelscope.cn/models?name=PP-OCRv6',
   },
   {
-    id: 'qwen2.5vl:7b', name: 'Qwen2.5-VL 7B', kind: 'vision', parameters: '7B', quantization: 'Q4',
-    sizeGb: 6.2, minRamGb: 24, recommendedRamGb: 32, minVramGb: 8,
-    description: '复杂票据、表格和多页扫描件理解。',
-    mirrorSearchUrl: 'https://modelscope.cn/models?name=Qwen2.5-VL-7B',
-  },
-  {
-    id: 'minicpm-v:8b', name: 'MiniCPM-V 8B', kind: 'vision', parameters: '8B', quantization: 'Q4',
-    sizeGb: 5.8, minRamGb: 24, recommendedRamGb: 32, minVramGb: 8,
-    description: '轻量视觉语言模型。',
-    mirrorSearchUrl: 'https://modelscope.cn/models?name=MiniCPM-V',
+    id: 'paddleocr:pp-structurev3', name: 'PaddleOCR PP-StructureV3', kind: 'ocr', parameters: '版面结构', quantization: '本地模型',
+    sizeGb: 0.45, minRamGb: 8, recommendedRamGb: 12, minVramGb: 0, recommendedVramGb: 0, runtime: 'paddleocr',
+    description: '版面、表格和文档结构解析：合同、财务报表、销售及采购单据。',
+    mirrorSearchUrl: 'https://modelscope.cn/models?name=PP-StructureV3',
   },
 ]
 
@@ -419,17 +415,20 @@ function modelView(spec: ModelSpec, hardware: HardwareInfo, installed: readonly 
   const memoryOk = hardware.memoryGb >= spec.minRamGb
   const diskOk = hardware.diskFreeGb === 0 || hardware.diskFreeGb >= spec.sizeGb + 1
   const gpuSufficient = vram >= spec.minVramGb
+  const vramOptional = spec.runtime === 'paddleocr' || spec.recommendedVramGb === 0
   const compatible = memoryOk && diskOk
-  const recommended = compatible && hardware.memoryGb >= spec.recommendedRamGb && (vram === 0 || gpuSufficient)
+  const recommended = compatible && hardware.memoryGb >= spec.recommendedRamGb && (vramOptional || vram === 0 || gpuSufficient)
   const reason = !diskOk
     ? `磁盘空间不足：至少需要约 ${(spec.sizeGb + 1).toFixed(1)} GB 可用空间`
     : !memoryOk
       ? `内存不足：建议至少 ${spec.minRamGb} GB 内存`
-      : vram === 0
-        ? `可用 CPU 运行；建议 ${spec.recommendedRamGb} GB 内存`
-        : !gpuSufficient
-          ? `显存低于 ${spec.minVramGb} GB，将回退到 CPU`
-          : `当前设备可运行；建议至少 ${spec.recommendedRamGb} GB 内存`
+      : vramOptional
+        ? `CPU 可稳定运行；建议 ${spec.recommendedRamGb} GB 内存，独立显卡仅用于加速`
+        : vram === 0
+          ? `可用 CPU/集成显卡运行，速度会降低；建议 ${spec.recommendedRamGb} GB 内存`
+          : !gpuSufficient
+            ? `显存低于 ${spec.minVramGb} GB，将回退到 CPU；建议 ${spec.recommendedRamGb} GB 内存`
+            : `当前设备可运行；建议至少 ${spec.recommendedRamGb} GB 内存 / ${spec.recommendedVramGb} GB 显存`
   return {
     ...spec,
     installed: installed.some(model => model === spec.id || model.startsWith(`${spec.id}-`)),
@@ -735,7 +734,7 @@ export function apply(ctx: Context): void {
     const models = MODEL_CATALOG.map(spec => modelView(spec, hardware, probe.models))
     const llm = models.filter(model => model.kind === 'llm' && model.compatible)
       .sort((a, b) => b.recommendedRamGb - a.recommendedRamGb)[0]
-    const vision = models.filter(model => model.kind === 'vision' && model.compatible)
+    const vision = models.filter(model => model.kind === 'ocr' && model.compatible)
       .sort((a, b) => b.recommendedRamGb - a.recommendedRamGb)[0]
     json(res, 200, {
       hardware,
@@ -811,7 +810,12 @@ export function apply(ctx: Context): void {
     if (req.method !== 'POST') { json(res, 405, { error: 'POST required' }); return }
     const payload = await body(req)
     const name = modelName(textField(payload, 'name'))
-    if (!MODEL_CATALOG.some(model => model.id === name)) { json(res, 400, { error: '模型不在推荐目录中。' }); return }
+    const spec = MODEL_CATALOG.find(model => model.id === name)
+    if (spec === undefined) { json(res, 400, { error: '模型不在推荐目录中。' }); return }
+    if (spec.runtime === 'paddleocr') {
+      json(res, 409, { error: 'PaddleOCR 由 doc-ocr-extract 技能管理，请在技能中心安装技能并运行环境自检。' })
+      return
+    }
     const executable = await locateOllama()
     if (!executable) { json(res, 409, { error: '请先一键安装 Ollama。' }); return }
     const config = await loadModelConfig()

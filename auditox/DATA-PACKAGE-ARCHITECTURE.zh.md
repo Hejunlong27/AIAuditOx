@@ -55,9 +55,18 @@ materiality / audit_procedure / sample / review_note
 
 - 轻量笔记本：Qwen3.5 2B / 4B，优先保证可运行和中文底稿草稿。
 - 主流 16 GB 笔记本：Qwen3.5 4B / 9B，按内存与显存推荐。
-- 视觉识别：Qwen2.5-VL 3B 起步；复杂票据或 32 GB 以上设备考虑 7B。
+- 单据识别：PaddleOCR PP-OCRv6 + PP-StructureV3；电子 PDF 优先直读文本层，扫描件和照片使用本地 OCR。
+- OCR 模型约 140 MB 起，CPU 可运行；集成显卡不影响稳定性，独立显卡只用于加速。
 - 模型目录、下载状态和硬件适配由本地 Harness 检测，不在前端写死单一模型。
 - Ollama 一键拉取和国内镜像检索必须明确区分，避免误导数据来源。
+
+## 单据识别与追溯索引
+
+不同文件类型使用独立识别 profile，但不能各自另建一套留痕逻辑。银行流水、发票、销售单、发货单、采购单、合同和审批单分别定义字段与核对重点，统一输出：
+
+`document_hash`、`document_type`、`source_page`、`bbox`、`ocr_text`、`ocr_confidence`、`ocr_model + version`、`extracted_fields`、`trace_id`、`review_status`、`created_at`。
+
+每次识别结果追加写入 append-only Trace Ledger，不能只保留最终文本。缺少 bbox 或证据来源的字段必须标记为不可信，并在 `_review.md` 中列入人工复核。
 
 ## Harness 融合层
 

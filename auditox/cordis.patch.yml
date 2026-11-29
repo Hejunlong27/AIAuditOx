@@ -1,3 +1,4 @@
+# >>> AIAuditOx managed product overlay >>>
 # AuditOx product overlay for the local-first web profile.
 # Apply with:
 #   dsh --profile web --patch ./auditox/cordis.patch.yml
@@ -5,8 +6,6 @@
 # The product is local-first: no DeepSeek account gate, cloud model route or
 # unused preset should appear in the AuditOx workspace.
 
-- id: remote-connection
-  disabled: true
 
 - id: client-ui-action-cards
   disabled: true
@@ -101,21 +100,8 @@
             contextWindow: 32768
             maxTokens: 8192
             input: [text]
-          - id: qwen2.5vl:3b
-            name: Qwen2.5-VL 3B 本地
-            contextWindow: 32768
-            maxTokens: 8192
-            input: [text, image]
-          - id: qwen2.5vl:7b
-            name: Qwen2.5-VL 7B 本地
-            contextWindow: 32768
-            maxTokens: 8192
-            input: [text, image]
-          - id: minicpm-v:8b
-            name: MiniCPM-V 8B 本地
-            contextWindow: 32768
-            maxTokens: 8192
-            input: [text, image]
+          # PaddleOCR PP-OCRv6 / PP-StructureV3 are local OCR runtimes owned by
+          # the doc-ocr-extract skill, not OpenAI-compatible chat models.
 
 - id: agent-default-model
   config:
@@ -246,3 +232,4 @@
 
     - id: ui-auditox-workbench
       name: '@deepseek-ai/dsh-client-ui-auditox-workbench'
+# <<< AIAuditOx managed product overlay <<<

@@ -1,7 +1,7 @@
 .frame {
   position: relative; /* anchors the drag handles, which straddle column borders */
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
   box-sizing: border-box;
   overflow: hidden;
@@ -46,7 +46,16 @@
   -webkit-app-region: drag;
 }
 
-:global([data-windows-titlebar]) .sidebarCol {
+:global([data-windows-titlebar]) .shellHeader {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 16;
+}
+
+.shellHeader:empty { display: none; }
+.sidebarCol {
   border-right: none;
 }
 
@@ -56,9 +65,18 @@
   }
 }
 
+.shellHeader {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 16;
+}
+
+.shellHeader:empty { display: none; }
 .sidebarCol {
   grid-column: 1;
-  grid-row: 1;
+  grid-row: 2;
   min-width: 0;
   overflow: hidden;
   background: var(--dsw-specific-sidebar-fill);
@@ -67,7 +85,7 @@
 
 .centerCol {
   grid-column: 2;
-  grid-row: 1;
+  grid-row: 2;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -120,7 +138,16 @@
   --dsh-frame-chrome-top: 0px;
 }
 
-:global([data-platform='darwin']) .frame:not([data-sidebar-drawer]) .sidebarCol {
+:global([data-platform='darwin']) .frame:not([data-sidebar-drawer]) .shellHeader {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 16;
+}
+
+.shellHeader:empty { display: none; }
+.sidebarCol {
   /* A blue wash over the top of the translucent tint, gone by a third of the
      column, and a faint blue-grey-violet rising through the bottom third.
      Every layer stays transparent so vibrancy shows; ui-theme sets each
@@ -141,7 +168,16 @@
    solid grey, so the thin tint and washes read washed-out over it. Replace
    them with a 90%-opaque fill of the same token in both themes. */
 @media (prefers-reduced-transparency: reduce) {
-  :global([data-platform='darwin']) .frame:not([data-sidebar-drawer]) .sidebarCol {
+  :global([data-platform='darwin']) .frame:not([data-sidebar-drawer]) .shellHeader {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 16;
+}
+
+.shellHeader:empty { display: none; }
+.sidebarCol {
     background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 90%, transparent);
   }
 }
@@ -219,7 +255,7 @@
    over the centre. */
 .handle {
   position: absolute;
-  grid-area: 1 / 1 / 2 / -1;
+  grid-area: 1 / 1 / 4 / -1;
   top: 0;
   bottom: 0;
   width: 8px;
@@ -263,7 +299,7 @@
  */
 .rightbarCol {
   grid-column: 3;
-  grid-row: 1;
+  grid-row: 2;
   position: relative;
   min-width: 0;
   overflow: visible;
@@ -283,7 +319,16 @@
   padding-top: max(0px, calc(48px - var(--dsh-frame-top-clearance, 0px)));
 }
 
-.frame[data-sidebar-drawer] .sidebarCol {
+.frame[data-sidebar-drawer] .shellHeader {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 16;
+}
+
+.shellHeader:empty { display: none; }
+.sidebarCol {
   position: absolute;
   grid-area: auto;
   inset: 0 auto 0 0;
@@ -295,7 +340,16 @@
   transition: transform var(--ds-transition-duration-slow) var(--ds-ease-in-out);
 }
 
-.frame[data-sidebar-drawer][data-sidebar-collapsed] .sidebarCol {
+.frame[data-sidebar-drawer][data-sidebar-collapsed] .shellHeader {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 16;
+}
+
+.shellHeader:empty { display: none; }
+.sidebarCol {
   transform: translateX(-100%);
   visibility: hidden;
   transition:
@@ -303,7 +357,16 @@
     visibility 0s linear var(--ds-transition-duration-slow);
 }
 
-.frame[data-sidebar-drawer][data-sidebar-instant] .sidebarCol {
+.frame[data-sidebar-drawer][data-sidebar-instant] .shellHeader {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 16;
+}
+
+.shellHeader:empty { display: none; }
+.sidebarCol {
   transition: none;
 }
 
@@ -354,6 +417,7 @@
 
 .bottomRow {
   grid-column: 1 / -1;
+  grid-row: 3;
   min-width: 0;
   min-height: 0;
   overflow: auto;

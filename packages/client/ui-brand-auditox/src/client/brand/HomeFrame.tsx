@@ -10,29 +10,26 @@ const STAGES = [
   ['05', '项目复核', '证据链 · 结论 · 报告'],
 ] as const
 
-/** AuditOx project cockpit layered behind the blank Conversation home. */
+/** Clean AuditOx workspace backdrop: one workflow rail and the command surface. */
 export function AuditOxHomeFrame({ hero, children }: HeroFrameOwnerProps & { children: ReactNode }) {
   return (
     <>
-      {hero && (
-        <div className={css.canvas} aria-hidden="true">
-          <div className={css.headerRule}>
-            <span>审小牛AIAuditOx HARNESS</span>
-            <span>一切审计程序皆可 Skill 化</span>
-          </div>
-          <section className={css.flow}>
-            <p className={css.railKicker}>审计流程</p>
-            <ol>
-              {STAGES.map(([index, title, detail]) => (
-                <li key={index}>
-                  <span>{index}</span>
-                  <div><strong>{title}</strong><small>{detail}</small></div>
-                </li>
-              ))}
-            </ol>
-          </section>
+      {hero && <div className={css.canvas} aria-hidden="true">
+        <div className={css.topRule}>
+          <span>AIAUDITOX HARNESS</span>
+          <span>LOCAL-FIRST AUDIT SYSTEM</span>
         </div>
-      )}
+        <section className={css.flow}>
+          <header><strong>审计流程</strong><span>从项目资料到项目复核</span></header>
+          <ol>
+            {STAGES.map(([index, title, detail]) => <li key={index}>
+              <span className={css.stageIndex}>{index}</span>
+              <span className={css.stageCopy}><strong>{title}</strong><small>{detail}</small></span>
+            </li>)}
+          </ol>
+        </section>
+        <div className={css.privacy}><span />本地优先 · 数据不离开本机</div>
+      </div>}
       {children}
     </>
   )

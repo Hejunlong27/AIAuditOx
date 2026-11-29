@@ -2,18 +2,18 @@
   - heading "Recommended" [level=2]
   - list:
     - listitem:
-      - button "Daily brief": Daily brief Recent changes in the workspace and what needs follow-up, with what to do first today. Weekdays at 9:00
+      - button "Confirmation and courier tracking": Confirmation and courier tracking Review outgoing confirmations, delivery status, returned replies, exceptions, and items awaiting follow-up. Weekdays at {{clock}}
     - listitem:
-      - button "Weekly review": Weekly review Your work in the workspace this week, with loose ends and what to do first next week. Fridays at {{clock}}
+      - button "Audit document request list": Audit document request list Track outstanding client documents, owners, due dates, reminders, and audit procedures blocked by missing evidence. Weekdays at {{clock}}
     - listitem:
-      - button "Issue scan": Issue scan Sort new issues into bugs, requests, and questions, and flag duplicates and ones that need a reply. Weekdays at {{clock}}
+      - button "Bank statement reconciliation": Bank statement reconciliation Reconcile bank statement activity to the ledger and flag missing, duplicated, or unmatched transactions. Mondays at {{clock}}
     - listitem:
-      - button "Plugin compatibility check": Plugin compatibility check When a new DSH version ships, check whether installed and self-made plugins need changes. Daily at {{clock}}
+      - button "Invoice and sales document matching": Invoice and sales document matching Match invoices, sales orders, delivery notes, revenue, and receivables; surface duplicates and gaps. Mondays at {{clock}}
     - listitem:
-      - button "Topic and paper tracking": Topic and paper tracking Search for news and new arXiv papers on chosen topics and list the key points. Daily at 9:00
+      - button "Accounts receivable ageing review": Accounts receivable ageing review Review ageing buckets, overdue balances, credit terms, subsequent receipts, and provision signals. First workday monthly at {{clock}}
     - listitem:
-      - button "Branch and worktree cleanup": Branch and worktree cleanup List local branches and worktrees whose pull requests merged or closed, and delete them after confirmation. Fridays at {{clock}}
+      - button "Inventory count tracking": Inventory count tracking Track count plans, assigned locations, count sheets, differences, re-counts, and unresolved inventory exceptions. Three workdays before inventory count
     - listitem:
-      - button "Weather and travel": Weather and travel Weather for today and the next three days, with a note when an umbrella or warmer clothes are needed. Daily at 7:30
+      - button "Subsequent events tracking": Subsequent events tracking Track post-period receipts, payments, sales returns, litigation, commitments, and other subsequent events. Weekdays at {{clock}}
     - listitem:
-      - button "Weekly workout plan": Weekly workout plan Plan next week's workouts around your goals and training days. Sundays at {{clock}}
+      - button "Engagement review actions": Engagement review actions Collect unresolved review notes, evidence gaps, calculation exceptions, and workpapers awaiting sign-off. Fridays at {{clock}}

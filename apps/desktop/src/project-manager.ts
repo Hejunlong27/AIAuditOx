@@ -30,7 +30,31 @@ const DSH_PACKAGE = '@deepseek-ai/dsh'
 const CORE_BUILD_PACKAGE = '@deepseek-ai/dsh-subprocess-local'
 const WEB_PROFILE = PROFILE_TEMPLATES.web as ProfileTemplate
 const WORKSPACE_SETTINGS = 'nodeLinker: hoisted\nautoInstallPeers: false\n'
-function writeJson(path: string, value: unknown): void {
+const AUDITOX_OVERLAY_START = '# >>> AIAuditOx managed product overlay >>>'
+const AUDITOX_OVERLAY_END = '# <<< AIAuditOx managed product overlay <<<'
+
+/**
+ * Replace the product-managed block without touching profile-authored patches.
+ * @param existing - Existing profile patch text.
+ * @param overlay - Packaged AuditOx overlay expected between its ownership markers.
+ * @returns Patch text with exactly one current managed block.
+ */
+export function mergeAuditOxOverlay(existing: string, overlay: string): string {
+  const managed = overlay.trim()
+  if (!managed.startsWith(AUDITOX_OVERLAY_START) || !managed.endsWith(AUDITOX_OVERLAY_END)) {
+    throw new Error('AuditOx overlay is missing its ownership markers')
+  }
+  const start = existing.indexOf(AUDITOX_OVERLAY_START)
+  const end = existing.indexOf(AUDITOX_OVERLAY_END)
+  if ((start < 0) !== (end < 0) || end < start) throw new Error('AuditOx overlay markers in the profile are incomplete')
+  const base = start >= 0
+    ? `${existing.slice(0, start).trimEnd()}\n\n${existing.slice(end + AUDITOX_OVERLAY_END.length).trimStart()}`.trimEnd()
+    : existing.trimEnd()
+  const withoutEmptyArray = base.replace(/^\s*\[\]\s*$/gmu, '').trimEnd()
+  const semantic = withoutEmptyArray.replace(/^\s*#.*$/gmu, '').trim()
+  const patch = semantic === '' ? withoutEmptyArray : base
+  return `${patch === '' ? '' : `${patch}\n\n`}${managed}\n`
+}function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, undefined, 2)}\n`, { mode: 0o600 })
 }
 
@@ -65,6 +89,7 @@ export class DesktopProjectManager {
   constructor(
     readonly paths: DesktopPaths,
     readonly runtime: { readonly dsh: string },
+    readonly overlayPath?: string,
   ) {}
 
   /**
@@ -85,6 +110,11 @@ export class DesktopProjectManager {
       readDesktopRuntime(this.runtime.dsh)
       migrateProfileSettings(this.paths.profile)
       createPluginProfile(this.paths.profile)
+      if (this.overlayPath !== undefined) {
+        const patchPath = join(this.paths.profile, 'cordis.patch.yml')
+        const existing = existsSync(patchPath) ? readFileSync(patchPath, 'utf8') : ''
+        writeFileSync(patchPath, mergeAuditOxOverlay(existing, readFileSync(this.overlayPath, 'utf8')), { mode: 0o600 })
+      }
       removeLinkProjections(this.paths.profile)
     })
   }

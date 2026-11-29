@@ -50,10 +50,10 @@ it.each([
 })
 
 it.each([
-  { locale: 'en', panel: 'Automation tasks', heading: 'Recommended', title: 'Daily brief',
-    prompt: 'Create an automation task named "Daily brief": every weekday at 9:00, review the last 24 hours of changes in the current workspace and list what needs my follow-up and what to do first today; when the workspace is a code repository, also cover new commits, pull requests awaiting my review, and failing CI.' },
-  { locale: 'zh', panel: '自动化任务', heading: '推荐', title: '每日简报',
-    prompt: '创建一个名为「每日简报」的自动化任务：每个工作日 9:00 查看当前工作区过去 24 小时的变化，列出需要我跟进的事和今天先做的事；工作区是代码仓库时，也看新提交、待我评审的 PR 和失败的 CI。' },
+  { locale: 'en', panel: 'Automation tasks', heading: 'Recommended', title: 'Confirmation and courier tracking',
+    prompt: 'Create an audit automation named "Confirmation and courier tracking": every weekday at 09:30, review the current audit project confirmation register and report which confirmations are waiting to be sent, in transit, delivered, returned, undeliverable, or missing a reply. For each exception, identify the client contact, tracking number, last event, required evidence, and next action. Summarize only; do not alter the confirmation register without my confirmation.' },
+  { locale: 'zh', panel: '自动化任务', heading: '推荐', title: '函证发函与回函跟踪',
+    prompt: '创建一个名为「函证发函与回函跟踪」的审计自动化：每个工作日 09:30 查看当前审计项目的函证台账，列出待发函、已寄出、运输中、已签收、已回函、退件和逾期未回函事项。对每个异常说明被询证方、快递单号、最新物流状态、缺失证据和下一步动作。这里只做汇总，未经我确认不得修改函证台账或对外发送信息。' },
 ])('prefills a recommended task request from the empty task page in $locale', async (copy) => {
   const scaffold = await launchWebScaffold({ firstUse: true })
   let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined
@@ -101,8 +101,8 @@ async function recommendationColumns(recommendations: Locator): Promise<number> 
 }
 
 it.each([
-  { locale: 'en', panel: 'Automation tasks', title: 'Daily brief' },
-  { locale: 'de', panel: 'Automatisierungsaufgaben', title: 'Tagesüberblick' },
+  { locale: 'en', panel: 'Automation tasks', title: 'Confirmation and courier tracking' },
+  { locale: 'de', panel: 'Automatisierungsaufgaben', title: 'Confirmation and courier tracking' },
 ] as const)('shows every recommendation title and description in full on phone and desktop widths in $locale', async (copy) => {
   const scaffold = await launchWebScaffold({ firstUse: true })
   let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined
