@@ -23,6 +23,7 @@ overrides:
   'undici@^8': '8.12.4'
   '@deepseek-ai/cosmokit': 'link:vendor/cosmokit'
   '@deepseek-ai/schemastery': 'link:vendor/schemastery'
+  '@browserbasehq/stagehand>zod': '4.6.7'
 
 peerDependencyRules:
   allowedVersions:
