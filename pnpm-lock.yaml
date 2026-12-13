@@ -13722,6 +13722,21 @@ importers:
         specifier: workspace:*
         version: link:../../typert/protocol
 
+  packages/extensions/tool-auditox-document:
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-auditox-trace':
+        specifier: workspace:*
+        version: link:../auditox-trace
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+      '@deepseek-ai/dsh-util-values':
+        specifier: workspace:*
+        version: link:../../util/values
+
   packages/extensions/tool-auditox-runtime:
     devDependencies:
       '@deepseek-ai/cordis':

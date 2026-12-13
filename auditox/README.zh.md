@@ -35,6 +35,15 @@
 - GGUF 上传导入或本机路径导入；
 - 国内镜像检索链接，并明确区分其与 Ollama 拉取源。
 
+### 通用文档工具
+
+- 新增 DSH 原生 `auditox_document_extract` 工具；
+- 银行流水支持 CSV、XLSX、文本 PDF、扫描 PDF 和图片；
+- 输出账户、期间、期初/期末、交易行、借贷合计、余额连续性和复核状态；
+- 合同、发票、票据统一包装为 `auditox.document.v1` 证据协议。
+
+详见 [DOCUMENT-TOOLS.zh.md](./DOCUMENT-TOOLS.zh.md)。
+
 ### 技能中心
 
 - 读取本地 SkillHub 镜像；

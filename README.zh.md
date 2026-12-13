@@ -241,6 +241,7 @@ npx pnpm@11.28.5 exec oxlint packages/extensions/auditox-local-services/src `
 - [Skill × Tool 融合架构](./auditox/SKILL-TOOL-ARCHITECTURE.zh.md)
 - [财务数据包与项目数据库](./auditox/DATA-PACKAGE-ARCHITECTURE.zh.md)
 - [MCP 接口](./auditox/MCP.zh.md)
+- [文档工具协议](./auditox/DOCUMENT-TOOLS.zh.md)
 - [第三方声明](./THIRD_PARTY_NOTICES.md)
 - [上游开源致谢](./ACKNOWLEDGEMENTS.zh.md)
 
