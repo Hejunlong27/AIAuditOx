@@ -3,7 +3,10 @@
  * projects, source assets, evidence and generated workpapers. Every bridge
  * invocation also enters the append-only workpaper trace ledger.
  */
-import { readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { cp, mkdir, readFile, readdir, rm, stat } from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
@@ -13,6 +16,79 @@ export const name = 'tool-auditox-runtime'
 export const inject = ['tools']
 
 const BASE_URL = (process.env.AUDITOX_RUNTIME_URL ?? 'http://127.0.0.1:8765').replace(/\/$/, '')
+const DSH_HOME = process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh')
+const SKILL_INSTALL_ROOT = path.join(DSH_HOME, 'skills')
+
+function resolveSkillSource(): string {
+  const configured = process.env.AUDITOX_SKILL_LIBRARY?.trim()
+  const candidates = [
+    ...(configured === undefined || configured === '' ? [] : [path.resolve(configured)]),
+    path.resolve(process.cwd(), '..', 'skill-library'),
+    path.resolve(process.cwd(), '..', '..', 'skill-library'),
+    path.resolve(process.cwd(), '..', '..', '..', 'skill-library'),
+  ]
+  return candidates.find(candidate => existsSync(path.join(candidate, 'doc-ocr-extract', 'SKILL.md')))
+    ?? candidates[0]
+    ?? path.resolve(process.cwd(), '..', 'skill-library')
+}
+const SKILL_SOURCE = resolveSkillSource()
+
+function skillMeta(text: string, key: string): string {
+  const value = new RegExp(`^\\s*${key}:\\s*(.+)$`, 'mu').exec(text)?.[1]?.trim() ?? ''
+  return value.replace(/^['"]|['"]$/gu, '')
+}
+
+function skillCategory(id: string): string {
+  if (id.startsWith('z-')) return '资产类'
+  if (id.startsWith('f-')) return '负债类'
+  if (id.startsWith('s-')) return '损益类'
+  if (id === 'universal-annual-audit') return '总控'
+  return '辅助工具'
+}
+
+async function skillCatalog(query = ''): Promise<Array<Record<string, unknown>>> {
+  const needle = query.trim().toLowerCase()
+  const result: Array<Record<string, unknown>> = []
+  for (const item of await readdir(SKILL_SOURCE, { withFileTypes: true })) {
+    if (!item.isDirectory() || item.name.startsWith('_')) continue
+    try {
+      const text = await readFile(path.join(SKILL_SOURCE, item.name, 'SKILL.md'), 'utf8')
+      const displayName = skillMeta(text, 'displayName') || skillMeta(text, 'name') || item.name
+      const description = skillMeta(text, 'summary') || skillMeta(text, 'description')
+      if (needle !== '' && !`${item.name} ${displayName} ${description}`.toLowerCase().includes(needle)) continue
+      result.push({
+        id: item.name,
+        displayName,
+        description,
+        version: skillMeta(text, 'version'),
+        category: skillCategory(item.name),
+        installed: existsSync(path.join(SKILL_INSTALL_ROOT, item.name, 'SKILL.md')),
+      })
+    } catch {}
+  }
+  return result.sort((a, b) => String(a.category).localeCompare(String(b.category), 'zh-CN')
+    || String(a.displayName).localeCompare(String(b.displayName), 'zh-CN'))
+}
+
+async function installSkill(id: string): Promise<Record<string, unknown>> {
+  if (!/^[a-zA-Z0-9._-]+$/u.test(id)) throw new Error('非法技能 ID')
+  const source = path.join(SKILL_SOURCE, id)
+  const target = path.join(SKILL_INSTALL_ROOT, id)
+  await stat(path.join(source, 'SKILL.md'))
+  await mkdir(SKILL_INSTALL_ROOT, { recursive: true })
+  await rm(target, { recursive: true, force: true })
+  await cp(source, target, { recursive: true, force: true })
+  return { ok: true, id, installed: true, installPath: target }
+}
+
+async function uninstallSkill(id: string): Promise<Record<string, unknown>> {
+  if (!/^[a-zA-Z0-9._-]+$/u.test(id)) throw new Error('非法技能 ID')
+  const target = path.resolve(SKILL_INSTALL_ROOT, id)
+  const root = path.resolve(SKILL_INSTALL_ROOT) + path.sep
+  if (!target.startsWith(root)) throw new Error('技能安装路径越界')
+  await rm(target, { recursive: true, force: true })
+  return { ok: true, id, installed: false }
+}
 
 interface JsonResult {
   status: number
@@ -68,6 +144,43 @@ export function apply(ctx: Context): void {
     output: objectOutput,
     async execute() {
       return (await request('/api/health')).value
+    },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'auditox_skill_catalog',
+    description: 'Search the local AuditOx skill library before installing a skill. Returns exact ids, purposes, categories, versions and installation state.',
+    parameters: {
+      query: { type: 'string', description: 'Optional skill name, id, trigger word or audit topic.' },
+    },
+    output: objectOutput,
+    async execute(args) {
+      const skills = await skillCatalog(args.query ?? '')
+      return { source: SKILL_SOURCE, count: skills.length, skills } as unknown as JsonValue
+    },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'auditox_install_skill',
+    description: 'Install one AuditOx skill into the local Harness skill directory. Resolve the exact id with auditox_skill_catalog first.',
+    parameters: {
+      id: { type: 'string', required: true, description: 'Exact AuditOx skill id.' },
+    },
+    output: objectOutput,
+    async execute(args) {
+      return await installSkill(args.id.trim()) as unknown as JsonValue
+    },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'auditox_uninstall_skill',
+    description: 'Uninstall one AuditOx skill from the local Harness skill directory without changing the source warehouse.',
+    parameters: {
+      id: { type: 'string', required: true, description: 'Exact AuditOx skill id.' },
+    },
+    output: objectOutput,
+    async execute(args) {
+      return await uninstallSkill(args.id.trim()) as unknown as JsonValue
     },
   }))
 

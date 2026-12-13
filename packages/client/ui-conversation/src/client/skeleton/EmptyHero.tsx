@@ -75,11 +75,13 @@ export interface HeroShellProps {
 /** AuditOx fallback mark when the product brand plug-in is not mounted. */
 function AuditHeroGlyph({ size }: { size: number }) {
   return <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-    <rect x="2" y="2" width="44" height="44" rx="11" fill="#14547F" />
-    <path d="M10.3 17C10.3 12 13.6 8.4 17.5 8.4" stroke="#F0E0BF" strokeWidth="2.6" strokeLinecap="round" />
-    <path d="M37.7 17C37.7 12 34.4 8.4 30.5 8.4" stroke="#F0E0BF" strokeWidth="2.6" strokeLinecap="round" />
-    <path d="M15.8 15.1h16.4c2.1 0 3.8 1.6 3.8 3.8v8.4c0 6.1-5.4 11-12 11s-12-4.9-12-11v-8.4c0-2.2 1.7-3.8 3.8-3.8z" fill="#FFFFFF" opacity=".97" />
+    <rect x="2" y="2" width="44" height="44" rx="10" fill="#14547F" />
+    <rect x="3" y="3" width="42" height="42" rx="9" fill="none" stroke="#FFFFFF" strokeOpacity=".16" />
+    <path d="M10.3 17C10.3 12 13.6 8.4 17.5 8.4" stroke="#D7B46C" strokeWidth="2.6" strokeLinecap="round" />
+    <path d="M37.7 17C37.7 12 34.4 8.4 30.5 8.4" stroke="#D7B46C" strokeWidth="2.6" strokeLinecap="round" />
+    <path d="M15.8 15.1h16.4c2.1 0 3.8 1.6 3.8 3.8v8.4c0 6.1-5.4 11-12 11s-12-4.9-12-11v-8.4c0-2.2 1.7-3.8 3.8-3.8z" fill="#FFFFFF" />
     <path d="M18.9 25.9l4.1 4.1 8.1-8.4" stroke="#A8792A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    <rect x="34.4" y="31.6" width="5.6" height="5.6" rx="1.2" fill="#B03A30" />
   </svg>
 }
 /**
@@ -89,9 +91,9 @@ function AuditHeroGlyph({ size }: { size: number }) {
  */
 export function HeroShell({ t, renderSlot, headline, children }: HeroShellProps) {
   const resolvedHeadline = headline ?? t('hero.headline')
-  const auditoxHeadline = headline === undefined && resolvedHeadline === '你的AI牛马来了！'
+  const auditoxHeadline = headline === undefined && resolvedHeadline === '开始一次可复核的审计'
   return (
-    <div className={css.root}>
+    <div className={css.root} data-auditox-hero={auditoxHeadline || undefined}>
       <div className={css.stack}>
         <div className={css.headline}>
           {/* figma 34:10412: fish 34×25 leading the headline, gap 10. */}
@@ -105,13 +107,19 @@ export function HeroShell({ t, renderSlot, headline, children }: HeroShellProps)
             <span className={css.titleText} data-testid="hero-headline" aria-label={resolvedHeadline}>
               {auditoxHeadline ? (
                 <>
-                  <span>你的</span><span className={css.auditoxHeadlineAccent}>AI牛马</span><span>来了！</span>
+                  <span>开始一次</span><span className={css.auditoxHeadlineAccent}>可复核</span><span>的审计</span>
                 </>
               ) : resolvedHeadline}
             </span>
             {headline === undefined && <span className={css.previewBadge}>{t('hero.preview')}</span>}
           </span>
         </div>
+        {auditoxHeadline && <p className={css.auditoxLead}>本地优先的审计工作台。让程序、证据、计算和复核判断，沿着一条可追溯的路径前进。</p>}
+        {auditoxHeadline && <div className={css.auditoxPillars} aria-label="审计工作台原则">
+          <span><b>01</b>证据可追溯</span>
+          <span><b>02</b>程序可复算</span>
+          <span><b>03</b>资料不离机</span>
+        </div>}
         <div className={css.body}>
           {/* The composer remains mounted outside this component. */}
         </div>

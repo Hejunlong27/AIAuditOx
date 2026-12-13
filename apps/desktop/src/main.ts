@@ -74,6 +74,7 @@ import { DesktopBackgroundNotice } from './background-notice.ts'
 import { configureAuditOxProductPaths } from './product-environment.ts'
 
 configureAuditOxProductPaths(app, process.env)
+if (app.isPackaged) process.env.AUDITOX_SKILL_LIBRARY = join(process.resourcesPath, 'skill-library')
 
 let focusPrimaryWindow = (): void => {}
 let stopForRecovery = async (): Promise<void> => { await stopOperationReports() }

@@ -14,11 +14,6 @@ interface AuditTool {
   readonly detail: string
 }
 
-const TRACE_FIELDS = [
-  'document_hash', 'document_type', 'source_page', 'bbox', 'ocr_text',
-  'ocr_confidence', 'model_version', 'extracted_fields', 'trace_id', 'review_status',
-] as const
-
 const TOOLS: readonly AuditTool[] = [
   { id: 'data-package', name: '审计数据包', category: '数据底座', description: '导入 sjc、Excel 账套、科目余额表、明细账和辅助核算数据，形成项目级本地数据库。', status: '架构已就绪', tone: 'data', detail: '统一项目、公司、期间和数据批次' },
   { id: 'workpaper-map', name: '底稿映射与留痕', category: '测算与底稿', description: '把审计程序、数据字段、测算过程、证据引用和复核状态绑定到底稿单元。', status: '能力已定义', tone: 'evidence', detail: '程序来源、工具结果和修订记录可追溯' },
@@ -76,7 +71,7 @@ export function AuditToolsPanel(_props: PropsRuntime<'main'>): ReactNode {
   return <div className={css.page}>
     <header className={css.pageHeader}>
       <div>
-        <p className={css.kicker}>AUDIT TOOLS</p>
+        <p className={css.kicker}>03 / AUDIT TOOLS</p>
         <h1>审计通用工具</h1>
         <p>Skill 定义审计程序，工具负责确定性执行。所有单据识别结果统一进入证据打标与追溯索引。</p>
       </div>
@@ -132,14 +127,6 @@ export function AuditToolsPanel(_props: PropsRuntime<'main'>): ReactNode {
           <div><strong>识别字段</strong><p>{profile.fields.join(' · ')}</p></div>
           <div><strong>核对重点</strong><ul>{profile.checks.map(check => <li key={check}>{check}</li>)}</ul></div>
         </article>)}
-      </div>
-
-      <div className={css.traceContract}>
-        <div>
-          <strong>每次识别必须保存</strong>
-          <p>{TRACE_FIELDS.join(' · ')}</p>
-        </div>
-        <span>追加式留痕<br />不可覆盖</span>
       </div>
     </section>
   </div>

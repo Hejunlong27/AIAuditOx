@@ -77,7 +77,7 @@ export const zh = {
   'settings.enter.description': '智能体运行时 Enter 键和发送按钮的行为；Cmd/Ctrl+Enter 使用另一行为',
   'settings.enter.queue': '排队发送',
   'settings.enter.steer': '插话发送',
-  'hero.headline': '你的AI牛马来了！',
+  'hero.headline': '开始一次可复核的审计',
   'hero.preview': 'AIAUDITOX HARNESS',
   'hero.chooseWorkspace': '选择审计项目',
   'header.more': '更多操作',

@@ -199,7 +199,7 @@ export function LocalModelsPanel(_props: PropsRuntime<'main'>): ReactNode {
   return (
     <div className={css.page}>
       <header className={css.pageHeader}>
-        <div><h1>本地模型</h1></div>
+        <div><p className={css.kicker}>01 / MODEL RUNTIME</p><h1>本地模型</h1><p>配置本机推理服务、导入 GGUF 模型，并确认硬件是否足以稳定运行审计任务。</p></div>
         <div className={css.headerActions}>
           <button className={css.primaryButton} onClick={() => { void toggleServer() }} disabled={Boolean(busy) || externalConnected}>
             {serverAction}
@@ -318,7 +318,7 @@ export function LocalModelsPanel(_props: PropsRuntime<'main'>): ReactNode {
               <span>{model.parameters} · {model.quantization}</span>
               <span>下载约 {model.sizeGb} GB</span>
               <span>内存：最低 {model.minRamGb} GB / 建议 {model.recommendedRamGb} GB</span>
-              <span>{model.kind === 'ocr' ? '显存：可选，CPU 优先' : `显存：最低 ${model.minVramGb} GB / 建议 ${model.recommendedVramGb} GB`}</span>
+              <span>{model.kind === 'ocr' ? '显存：可选，CPU 优先' : model.recommendedVramGb === 0 ? '显存：可选，自动 CPU / GPU 卸载' : `显存：最低 ${model.minVramGb} GB / 建议 ${model.recommendedVramGb} GB`}</span>
             </div>
             <div className={model.compatible ? css.fitOk : css.fitWarn}>{model.reason}</div>
             <div className={css.modelActions}>

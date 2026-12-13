@@ -7,18 +7,19 @@
   gap: 3px;
 }
 .zh {
-  color: var(--auditox-text, #0D1F2D);
+  color: var(--auditox-text, #102A3A);
   font-family: var(--dsw-font-family-brand);
-  font-size: 20.5px;
-  font-weight: 750;
-  letter-spacing: -.035em;
+  font-size: 20px;
+  font-weight: 720;
+  letter-spacing: -.025em;
   line-height: 20px;
 }
 .en {
-  color: var(--auditox-text-tertiary, #7B93A3);
-  font-size: 8.5px;
+  color: var(--auditox-text-tertiary, #5E7280);
+  font-family: var(--dsh-font-family-code-default);
+  font-size: 10px;
   font-weight: 650;
-  letter-spacing: .095em;
+  letter-spacing: .09em;
   line-height: 10px;
   white-space: nowrap;
 }

@@ -96,6 +96,28 @@ export interface SkillRecord {
   description: string
   version: string
   category: string
+  reportGroup: string
+  reportGroupName: string
+  code: string
+  riskLevel: string
+  ownerRole: string
+  lastUpdated: string
+  procedureCount: number
+  templateCount: number
+  hasDownload: boolean
+  tags: string[]
   installed: boolean
   fileCount: number
+}
+
+export interface SkillDetail {
+  id: string
+  path: string
+  meta: Record<string, string>
+  content: string
+  readme: string
+  files: string[]
+  site: Record<string, unknown> | null
+  reportGroups: Record<string, string>
+  modules: Array<Record<string, unknown>>
 }

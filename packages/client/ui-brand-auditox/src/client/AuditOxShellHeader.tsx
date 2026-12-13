@@ -9,11 +9,11 @@ const TOOLS_PANEL = 'auditox-tools' as MainPanelId
 const SCHEDULES_PANEL = 'schedules' as MainPanelId
 
 const NAVIGATION = [
-  { id: 'workbench', panel: null, label: '审计工作台', eyebrow: 'WORKBENCH', icon: 'workspace' },
-  { id: 'models', panel: MODELS_PANEL, label: '本地模型', eyebrow: 'LOCAL AI', icon: 'model' },
-  { id: 'skills', panel: SKILLS_PANEL, label: '技能中心', eyebrow: 'SKILLS', icon: 'skill' },
-  { id: 'tools', panel: TOOLS_PANEL, label: '通用工具', eyebrow: 'TOOLS', icon: 'tools' },
-  { id: 'automation', panel: SCHEDULES_PANEL, label: '审计自动化', eyebrow: 'AUTOMATION', icon: 'automation' },
+  { id: 'overview', panel: null, label: '项目总览', icon: 'workspace' },
+  { id: 'models', panel: MODELS_PANEL, label: '本地模型', icon: 'model' },
+  { id: 'skills', panel: SKILLS_PANEL, label: '技能中心', icon: 'skill' },
+  { id: 'tools', panel: TOOLS_PANEL, label: '通用工具', icon: 'tools' },
+  { id: 'automation', panel: SCHEDULES_PANEL, label: '审计自动化', icon: 'automation' },
 ] as const
 
 function NavigationIcon({ kind }: { kind: 'workspace' | 'model' | 'skill' | 'tools' | 'automation' }) {
@@ -67,12 +67,12 @@ export function AuditOxShellHeader({ layout }: { layout: ILayout }) {
         onClick={() => { layout.selectPanel(item.panel) }}
       >
         <span className={css.navIcon}><NavigationIcon kind={item.icon} /></span>
-        <span className={css.navCopy}><strong>{item.label}</strong><small>{item.eyebrow}</small></span>
+        <span className={css.navCopy}><strong>{item.label}</strong></span>
       </button>)}
     </nav>
     <div className={css.status}>
-      <span className={css.localStatus}><i aria-hidden="true" />本地数据</span>
-      <span className={css.mode}>AUDIT MODE</span>
+      <span className={css.localStatus}><i aria-hidden="true" />本地运行</span>
+      <span className={css.mode}>全程留痕</span>
     </div>
   </header>
 }

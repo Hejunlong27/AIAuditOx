@@ -1,7 +1,4 @@
-/* NEW SESSION hero (figma Input_Bottom 75:8208): fish + title, workspace chip
-   above the shared InputBar card. The input itself is InputBar — only stack
-   geometry and the chip live here. */
-
+/* Blank-session hero: a compact command briefing, never a marketing landing page. */
 .root {
   display: flex;
   align-items: center;
@@ -10,246 +7,105 @@
   min-width: 0;
   padding: 0 24px;
 }
-
-/* Cap matches the InputBar card. Glow may paint past the sides. */
 .stack {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  /* figma 75:8208: 12 between title block / workspace / card. */
   gap: 12px;
   width: 100%;
   max-width: var(--dsh-composer-card-max-width);
   overflow: visible;
 }
-
-/* figma 34:10411: fish + title, gap 10, centered; 26/32 wt500. The preview
-   badge is a product addition outside that source: a mono superscript pill
-   riding the title's top-right. */
-.headline {
-  display: flex;
-  /* Overflow-driven: the fish and the title group are two wrap units sharing
-     one centered line while they fit; squeezed, the fish takes its own line
-     above the group. No breakpoint. */
-  flex-wrap: wrap;
-  column-gap: 10px;
-  /* Wrapped, the fish sits on its own line; more air than the 10px side gap
-     keeps it reading as a mark above the title, not a squeezed inline glyph. */
-  row-gap: 12px;
-  align-items: center;
-  justify-content: center;
-  font-size: 26px;
-  line-height: 32px;
-  font-weight: 500;
-  color: var(--dsw-alias-label-primary);
-}
-
-/* Title text + badge as one wrap unit so the title never breaks mid-text with
-   the badge stranded beside a fragment. When the badge no longer fits beside
-   the title it wraps to its own centered line below; while both fit, the group
-   is content-sized and centering is a no-op, keeping the superscript snug. */
-.titleGroup {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  column-gap: 11px;
-  row-gap: 8px;
-  min-width: 0;
-}
-
-.titleText {
-  color: var(--auditox-text, #0D1F2D);
-  font-family: var(--dsw-font-family-brand);
-  font-size: clamp(34px, 3vw, 40px);
-  font-weight: 680;
-  letter-spacing: -.045em;
-  line-height: 1.15;
-  white-space: nowrap;
-  text-wrap: balance;
-}
-
-.auditoxHeadlineAccent {
-  display: inline-block;
-  margin-inline: .075em .035em;
-  background: linear-gradient(135deg, #0D1F2D 0%, #14547F 58%, #A8792A 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 3px 12px rgba(20, 84, 127, .08));
-}
-
+.headline { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; font-size: 26px; line-height: 32px; font-weight: 500; color: var(--dsw-alias-label-primary); }
+.titleGroup { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 11px; row-gap: 8px; min-width: 0; }
+.titleText { color: var(--auditox-text, #102A3A); font-family: var(--dsw-font-family-brand); font-size: clamp(30px, 3vw, 38px); font-weight: 700; letter-spacing: -.035em; line-height: 1.2; white-space: nowrap; text-wrap: balance; }
+.auditoxHeadlineAccent { display: inline-block; color: var(--auditox-brand-text, #14547F); text-decoration: underline; text-decoration-color: var(--auditox-gold, #A8792A); text-decoration-thickness: 3px; text-underline-offset: .12em; }
 .previewBadge {
   align-self: center;
   margin-top: 2px;
-  padding: 4px 10px 3px;
-  border: 1px solid #D8E7F2;
-  border-radius: 999px;
-  corner-shape: round;
-  background: #EDF4FA;
-  box-shadow: none;
-  color: #14547F;
-  font-family: var(--dsw-font-family);
-  font-size: 9px;
-  line-height: 12px;
+  padding: 3px 7px;
+  border: 0;
+  border-left: 2px solid var(--auditox-gold, #A8792A);
+  border-radius: 0;
+  background: transparent;
+  color: var(--auditox-text-tertiary, #5E7280);
+  font-family: var(--dsh-font-family-code-default);
+  font-size: 10px;
+  line-height: 1.3;
   font-weight: 650;
-  letter-spacing: .08em;
+  letter-spacing: .075em;
   white-space: nowrap;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
-
-/* Product mark leading the headline. */
-.fishHitbox {
-  display: inline-flex;
-  width: 44px;
-  height: 44px;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-}
-
-.fish {
-  display: block;
-  width: 44px;
-  height: 44px;
-  color: var(--dsw-alias-label-primary);
-  filter: drop-shadow(0 5px 12px rgba(20, 84, 127, .12));
-}
-/* Workspace row sits 12px above the input card (figma y80 → y112). */
-.body {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  overflow: visible;
-}
-
-.body > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* Must beat `.body > :not(.glow)` specificity so the open Menu (and its
-   right-hand submenu) paints above the InputBar card. */
-.body > .workspaceRow {
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  /* figma 75:8208 workspace row: px 8 above the card. */
-  padding-left: 8px;
-}
-
-/* Folder + label + chevron — transparent at rest; fill only on hover / open.
-   Overflow-driven degradation, no breakpoint: the label shrinks with an
-   ellipsis down to nothing, so folder and chevron always sit snug against
-   whatever text remains — full text, ellipsized text, or none. */
+.fishHitbox { display: inline-flex; width: 44px; height: 44px; flex: none; align-items: center; justify-content: center; }
+.fish { display: block; width: 44px; height: 44px; color: var(--dsw-alias-label-primary); }
+.root[data-auditox-hero] { align-items: stretch; justify-content: flex-start; padding: 0; }
+.root[data-auditox-hero] .stack { max-width: 100%; gap: 15px; animation: auditox-hero-in 260ms var(--auditox-ease) both; }
+.root[data-auditox-hero] .headline { flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; gap: 14px; }
+.root[data-auditox-hero] .titleGroup { flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; }
+.root[data-auditox-hero] .titleText { font-size: clamp(31px, 3.2vw, 39px); font-weight: 710; letter-spacing: -.04em; line-height: 1.22; white-space: normal; }
+.root[data-auditox-hero] .fishHitbox, .root[data-auditox-hero] .fish { width: 42px; height: 42px; }
+.root[data-auditox-hero] .fishHitbox { margin-top: 1px; }
+.root[data-auditox-hero] .previewBadge { align-self: flex-start; margin-top: 10px; padding-left: 8px; }
+.auditoxLead { max-width: 34em; margin: 0; color: var(--auditox-text-secondary, #4C6371); font-size: 14px; line-height: 1.7; animation: auditox-hero-in 300ms 35ms var(--auditox-ease) both; }
+.auditoxPillars { display: flex; flex-wrap: wrap; gap: 7px 18px; padding: 9px 0 2px; border-top: 1px solid var(--auditox-border, #D8E2E9); animation: auditox-hero-in 300ms 60ms var(--auditox-ease) both; }
+.auditoxPillars span { display: inline-flex; align-items: baseline; gap: 6px; color: var(--auditox-text-secondary, #4C6371); font-size: 12px; font-weight: 580; white-space: nowrap; }
+.auditoxPillars b { color: var(--auditox-gold-ink, #80601F); font-family: var(--dsh-font-family-code-default); font-size: 10.5px; font-weight: 720; }
+.body { position: relative; display: flex; min-width: 0; flex-direction: column; gap: 12px; overflow: visible; }
+.body > * { position: relative; z-index: 1; }
+.body > .workspaceRow { z-index: 10; display: flex; min-width: 0; align-items: center; padding-left: 0; }
 .workspace {
   display: inline-flex;
-  align-items: center;
-  gap: 4px;
   max-width: min(100%, 360px);
-  min-height: 28px;
-  padding: 0 8px;
-  border: none;
-  border-radius: var(--dsw-radius-sm);
-  background: transparent;
-  color: var(--dsw-alias-label-primary);
-  font-size: 13px;
+  min-height: 30px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 1px solid var(--auditox-border, #D8E2E9);
+  border-radius: 7px;
+  background: var(--auditox-surface, #FFFFFF);
+  color: var(--auditox-text-secondary, #4C6371);
+  font-size: 12.5px;
+  font-weight: 560;
   line-height: 20px;
-  font-weight: 500;
   cursor: pointer;
+  transition: background-color 140ms var(--auditox-ease-standard), border-color 140ms var(--auditox-ease-standard), color 140ms var(--auditox-ease-standard);
 }
-
-.workspace[aria-expanded='true'] {
-  background: var(--dsw-alias-interactive-bg-hover);
-}
-
-@media (hover: hover) {
-  .workspace:not(:disabled):hover {
-    background: var(--dsw-alias-interactive-bg-hover);
-  }
-}
-
-/* Locked form (bound guidance state): a static echo — no hover feedback, no
-   pointer affordance; label keeps full contrast. */
-.workspace:disabled {
-  cursor: default;
-}
-
-.folder {
-  flex: none;
-  color: var(--dsw-alias-label-primary);
-}
-
-.workspaceLabel {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.chevron {
-  flex: none;
-  color: var(--dsw-alias-label-caption);
-}
-
-/* Dialog field: 44 tall on the modal's 332 content column, hairline
-   border, pad 14/7, 14/22 wt400 primary text, caption placeholder. Focus
-   keeps the resting border (design shows no focus ring). */
+.workspace[aria-expanded='true'] { border-color: var(--auditox-brand-text, #14547F); background: var(--auditox-blue-wash, #F2F7FA); color: var(--auditox-brand-text, #14547F); }
+@media (hover: hover) { .workspace:not(:disabled):hover { border-color: color-mix(in srgb, var(--auditox-blue, #14547F) 34%, var(--auditox-border, #D8E2E9)); background: var(--auditox-blue-wash, #F2F7FA); color: var(--auditox-brand-text, #14547F); } }
+.workspace:disabled { cursor: default; }
+.folder { flex: none; color: currentColor; }
+.workspaceLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chevron { flex: none; color: var(--auditox-text-tertiary, #5E7280); }
 .modalInput {
   box-sizing: border-box;
   width: 100%;
   height: 44px;
   padding: 7px 14px;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-lg);
+  border: 1px solid var(--auditox-border, #D8E2E9);
+  border-radius: 8px;
   outline: none;
-  background: transparent;
+  background: var(--auditox-surface, #FFFFFF);
+  color: var(--auditox-text, #102A3A);
   font-size: 14px;
   font-weight: 400;
   line-height: 22px;
-  color: var(--dsw-alias-label-primary);
 }
-
-.modalInput::placeholder {
-  color: var(--dsw-alias-label-caption);
-}
-
-.modalInput:disabled {
-  color: var(--dsw-alias-label-dimmed);
-}
-
-.modalAction {
-  min-width: 72px;
-}
-
-.modalError {
-  margin-top: 8px;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--dsw-alias-state-error-primary);
-}
-
+.modalInput:focus { border-color: var(--auditox-brand-text, #14547F); box-shadow: var(--auditox-shadow-focus); }
+.modalInput::placeholder { color: var(--auditox-text-tertiary, #5E7280); }
+.modalInput:disabled { color: var(--auditox-text-tertiary, #5E7280); opacity: .7; }
+.modalAction { min-width: 72px; }
+.modalError { margin-top: 8px; font-size: 12px; line-height: 18px; color: var(--auditox-red, #B03A30); }
+@keyframes auditox-hero-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 body[data-ds-dark-theme] .titleText { color: var(--auditox-text, #F5F8FA); }
-body[data-ds-dark-theme] .auditoxHeadlineAccent {
-  background: linear-gradient(135deg, #F5F8FA 0%, #4C8FB5 58%, #D8B05B 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
+body[data-ds-dark-theme] .previewBadge { color: var(--auditox-text-tertiary, #92A8B7); }
+body[data-ds-dark-theme] .auditoxLead,
+body[data-ds-dark-theme] .auditoxPillars span { color: var(--auditox-text-secondary, #B2C4D0); }
+@media (max-width: 800px) {
+  .root[data-auditox-hero] .headline { align-items: flex-start; gap: 10px; }
+  .root[data-auditox-hero] .titleText { font-size: clamp(28px, 7vw, 34px); }
+  .root[data-auditox-hero] .fishHitbox, .root[data-auditox-hero] .fish { width: 36px; height: 36px; }
+  .root[data-auditox-hero] .previewBadge { display: none; }
+  .auditoxLead { font-size: 13.5px; line-height: 1.65; }
+  .auditoxPillars { gap: 6px 14px; }
 }
-body[data-ds-dark-theme] .previewBadge {
-  border-color: rgba(203, 216, 226, .16);
-  background: #153143;
-  box-shadow: none;
-  color: #A9BCC8;
-}
-
-@media (max-width: 760px) {
-  .headline { font-size: clamp(28px, 8vw, 34px); }
-  .titleText { font-size: clamp(28px, 8vw, 34px); white-space: normal; text-align: center; }
-  .previewBadge { align-self: center; }
-  .fishHitbox, .fish { width: 36px; height: 36px; }
-}
+@media (prefers-reduced-motion: reduce) { .root[data-auditox-hero] .stack, .auditoxLead, .auditoxPillars { animation: none; } }

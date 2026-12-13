@@ -5,7 +5,7 @@
  * Ollama environment setup, GGUF import and the local SkillHub mirror.
  */
 import { execFile, spawn, type ChildProcess } from 'node:child_process'
-import { constants as fsConstants } from 'node:fs'
+import { constants as fsConstants, existsSync } from 'node:fs'
 import {
   access, cp, mkdir, open, readFile, readdir, rename, rm, stat, statfs, writeFile,
 } from 'node:fs/promises'
@@ -18,7 +18,30 @@ import type {} from '@deepseek-ai/dsh-host-webserver'
 import { startAuditOxMcpServer } from './mcp.ts'
 
 const execFileAsync = promisify(execFile)
-const SKILL_SOURCE = path.resolve(process.env.AUDITOX_SKILL_LIBRARY ?? path.join(process.cwd(), '..', 'skill-library'))
+function resolveSkillSource(): string {
+  const configured = process.env.AUDITOX_SKILL_LIBRARY?.trim()
+  const candidates = [
+    ...(configured === undefined || configured === '' ? [] : [path.resolve(configured)]),
+    path.resolve(process.cwd(), '..', 'skill-library'),
+    path.resolve(process.cwd(), '..', '..', 'skill-library'),
+    path.resolve(process.cwd(), '..', '..', '..', 'skill-library'),
+  ]
+  return candidates.find(candidate => existsSync(path.join(candidate, 'doc-ocr-extract', 'SKILL.md')))
+    ?? candidates[0]
+    ?? path.resolve(process.cwd(), '..', 'skill-library')
+}
+const SKILL_SOURCE = resolveSkillSource()
+function resolveSiteRegistry(): string | undefined {
+  const configured = process.env.AUDITOX_SITE_REGISTRY?.trim()
+  const candidates = [
+    ...(configured === undefined || configured === '' ? [] : [path.resolve(configured)]),
+    path.resolve(SKILL_SOURCE, '..', 'data', 'registry.json'),
+    path.resolve(process.cwd(), '..', 'data', 'registry.json'),
+    path.resolve(process.cwd(), '..', '..', 'data', 'registry.json'),
+  ]
+  return candidates.find(candidate => existsSync(candidate))
+}
+const SITE_REGISTRY_PATH = resolveSiteRegistry()
 const DSH_HOME = process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh')
 const SKILL_INSTALL_ROOT = path.join(DSH_HOME, 'skills')
 const MODEL_CONFIG_PATH = path.join(DSH_HOME, 'auditox-model-config.json')
@@ -49,6 +72,13 @@ interface ModelSpec {
 }
 
 const MODEL_CATALOG: readonly ModelSpec[] = [
+  {
+    id: 'qwen4:35b-a3b-q4_K_M', name: 'Qwen4 35B-A3B · Q4_K_M', kind: 'llm',
+    parameters: '35B MoE · 3B 激活', quantization: 'Q4_K_M',
+    sizeGb: 37, minRamGb: 32, recommendedRamGb: 48, minVramGb: 0, recommendedVramGb: 0, runtime: 'ollama',
+    description: 'Qwen4 官方 4-bit 量化版，原生 1M 上下文，支持文本与图像。MoE 推理时仅约 3B 参数激活，低显存设备可回退 CPU/部分 GPU 卸载；建议 32GB 以上系统内存。',
+    mirrorSearchUrl: 'https://ollama.com/library/qwen4',
+  },
   {
     id: 'qwen3.5:2b', name: 'Qwen3.5 2B', kind: 'llm', parameters: '2B', quantization: 'Q4',
     sizeGb: 1.8, minRamGb: 6, recommendedRamGb: 8, minVramGb: 2, recommendedVramGb: 4, runtime: 'ollama',
@@ -99,11 +129,28 @@ interface SkillEntry {
   description: string
   version: string
   category: string
+  reportGroup: string
+  reportGroupName: string
+  code: string
+  riskLevel: string
+  ownerRole: string
+  lastUpdated: string
+  procedureCount: number
+  templateCount: number
+  hasDownload: boolean
+  tags: string[]
   installed: boolean
   sourcePath: string
   installPath: string
   fileCount: number
 }
+
+interface SiteRegistryCatalog {
+  skills: Map<string, Record<string, unknown>>
+  reportGroups: Map<string, string>
+  modules: Array<Record<string, unknown>>
+}
+let siteRegistryPromise: Promise<SiteRegistryCatalog> | undefined
 
 interface ModelConfig {
   baseUrl: string
@@ -235,7 +282,7 @@ function frontmatter(text: string): Record<string, string> {
   if (!match) return {}
   const result: Record<string, string> = {}
   for (const line of (match[1] ?? '').split(/\r?\n/u)) {
-    const field = /^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$/u.exec(line)
+    const field = /^\s*([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$/u.exec(line)
     if (!field) continue
     const [, key, value] = field
     if (key === undefined || value === undefined) continue
@@ -252,6 +299,46 @@ function skillCategory(id: string): string {
   return '辅助工具'
 }
 
+function valueText(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+function valueStrings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+}
+
+function valueRecords(value: unknown): Array<Record<string, unknown>> {
+  return Array.isArray(value)
+    ? value.filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null && !Array.isArray(item))
+    : []
+}
+
+async function loadSiteRegistry(): Promise<SiteRegistryCatalog> {
+  if (siteRegistryPromise !== undefined) return await siteRegistryPromise
+  siteRegistryPromise = (async () => {
+    const empty: SiteRegistryCatalog = { skills: new Map(), reportGroups: new Map(), modules: [] }
+    if (SITE_REGISTRY_PATH === undefined) return empty
+    try {
+      const raw = JSON.parse(await readFile(SITE_REGISTRY_PATH, 'utf8')) as Record<string, unknown>
+      const reportGroups = new Map<string, string>()
+      for (const group of valueRecords(raw.reportGroups)) {
+        const code = valueText(group.code)
+        const name = valueText(group.name)
+        if (code !== '' && name !== '') reportGroups.set(code, name)
+      }
+      const skills = new Map<string, Record<string, unknown>>()
+      for (const skill of valueRecords(raw.skills)) {
+        const id = valueText(skill.id)
+        if (id !== '') skills.set(id, skill)
+      }
+      return { skills, reportGroups, modules: valueRecords(raw.modules) }
+    } catch {
+      return empty
+    }
+  })()
+  return await siteRegistryPromise
+}
+
 async function countFiles(root: string): Promise<number> {
   let total = 0
   for (const item of await readdir(root, { withFileTypes: true })) {
@@ -259,6 +346,16 @@ async function countFiles(root: string): Promise<number> {
     else if (item.isFile()) total += 1
   }
   return total
+}
+
+async function listSkillFiles(root: string, prefix = ''): Promise<string[]> {
+  const result: string[] = []
+  for (const item of await readdir(path.join(root, prefix), { withFileTypes: true })) {
+    const relative = path.join(prefix, item.name)
+    if (item.isDirectory()) result.push(...await listSkillFiles(root, relative))
+    else if (item.isFile()) result.push(relative)
+  }
+  return result.sort((a, b) => a.localeCompare(b, 'en'))
 }
 
 async function command(file: string, args: string[], timeout = 15_000, env?: NodeJS.ProcessEnv): Promise<string> {
@@ -324,7 +421,15 @@ async function startOllama(executable: string): Promise<boolean> {
     detached: true,
     stdio: 'ignore',
     windowsHide: true,
-    env: { ...process.env, OLLAMA_HOST: ollamaRoot(config.baseUrl) },
+    env: {
+      ...process.env,
+      OLLAMA_HOST: ollamaRoot(config.baseUrl),
+      OLLAMA_KEEP_ALIVE: process.env.OLLAMA_KEEP_ALIVE ?? '30m',
+      OLLAMA_NUM_PARALLEL: process.env.OLLAMA_NUM_PARALLEL ?? '1',
+      OLLAMA_MAX_LOADED_MODELS: process.env.OLLAMA_MAX_LOADED_MODELS ?? '1',
+      OLLAMA_FLASH_ATTENTION: process.env.OLLAMA_FLASH_ATTENTION ?? '1',
+      OLLAMA_KV_CACHE_TYPE: process.env.OLLAMA_KV_CACHE_TYPE ?? 'q8_0',
+    },
   })
   ollamaProcess.unref()
   for (let index = 0; index < 30; index += 1) {
@@ -422,13 +527,15 @@ function modelView(spec: ModelSpec, hardware: HardwareInfo, installed: readonly 
     ? `磁盘空间不足：至少需要约 ${(spec.sizeGb + 1).toFixed(1)} GB 可用空间`
     : !memoryOk
       ? `内存不足：建议至少 ${spec.minRamGb} GB 内存`
-      : vramOptional
-        ? `CPU 可稳定运行；建议 ${spec.recommendedRamGb} GB 内存，独立显卡仅用于加速`
-        : vram === 0
-          ? `可用 CPU/集成显卡运行，速度会降低；建议 ${spec.recommendedRamGb} GB 内存`
-          : !gpuSufficient
-            ? `显存低于 ${spec.minVramGb} GB，将回退到 CPU；建议 ${spec.recommendedRamGb} GB 内存`
-            : `当前设备可运行；建议至少 ${spec.recommendedRamGb} GB 内存 / ${spec.recommendedVramGb} GB 显存`
+      : spec.id.startsWith('qwen4:')
+        ? `低显存模式可用：Ollama 自动执行 CPU / GPU 卸载；建议 ${spec.recommendedRamGb} GB 内存，首次加载会较慢`
+        : vramOptional
+          ? `CPU 可稳定运行；建议 ${spec.recommendedRamGb} GB 内存，独立显卡仅用于加速`
+          : vram === 0
+            ? `可用 CPU/集成显卡运行，速度会降低；建议 ${spec.recommendedRamGb} GB 内存`
+            : !gpuSufficient
+              ? `显存低于 ${spec.minVramGb} GB，将回退到 CPU；建议 ${spec.recommendedRamGb} GB 内存`
+              : `当前设备可运行；建议至少 ${spec.recommendedRamGb} GB 内存 / ${spec.recommendedVramGb} GB 显存`
   return {
     ...spec,
     installed: installed.some(model => model === spec.id || model.startsWith(`${spec.id}-`)),
@@ -440,6 +547,7 @@ function modelView(spec: ModelSpec, hardware: HardwareInfo, installed: readonly 
 
 async function listSkills(): Promise<SkillEntry[]> {
   const entries: SkillEntry[] = []
+  const site = await loadSiteRegistry()
   for (const item of await readdir(SKILL_SOURCE, { withFileTypes: true })) {
     if (!item.isDirectory() || item.name.startsWith('_')) continue
     const sourcePath = path.join(SKILL_SOURCE, item.name)
@@ -447,16 +555,34 @@ async function listSkills(): Promise<SkillEntry[]> {
     try {
       const text = await readFile(skillFile, 'utf8')
       const meta = frontmatter(text)
+      const siteSkill = site.skills.get(item.name) ?? {}
       const installPath = path.join(SKILL_INSTALL_ROOT, item.name)
       let installed = true
       try { await access(installPath, fsConstants.F_OK) } catch { installed = false }
+      const reportGroup = valueText(siteSkill.reportGroup)
+      const procedures = valueRecords(siteSkill.procedures)
+      const templates = valueStrings(siteSkill.templates)
+      const download = valueRecords([siteSkill.download])[0] ?? {}
       entries.push({
         id: item.name,
         name: meta.name || item.name,
-        displayName: meta.displayName || meta.name || item.name,
-        description: meta.description || meta.summary || '',
-        version: meta.version || '',
+        displayName: valueText(siteSkill.title) || meta.displayName || meta.name || item.name,
+        description: valueText(siteSkill.description) || meta.description || meta.summary || '',
+        version: valueText(siteSkill.version) || meta.version || '',
         category: skillCategory(item.name),
+        reportGroup,
+        reportGroupName: site.reportGroups.get(reportGroup) ?? reportGroup,
+        code: valueText(siteSkill.code),
+        riskLevel: valueText(siteSkill.riskLevel),
+        ownerRole: valueText(siteSkill.ownerRole),
+        lastUpdated: valueText(siteSkill.lastUpdated),
+        procedureCount: procedures.length,
+        templateCount: templates.length,
+        hasDownload: valueText(download.url) !== '',
+        tags: [...new Set([
+          ...valueStrings(siteSkill.requiredData),
+          ...valueStrings(siteSkill.requiredDocs),
+        ])].slice(0, 8),
         installed,
         sourcePath,
         installPath,
@@ -466,14 +592,25 @@ async function listSkills(): Promise<SkillEntry[]> {
   }
   return entries.sort((a, b) => a.category.localeCompare(b.category, 'zh-CN') || a.displayName.localeCompare(b.displayName, 'zh-CN'))
 }
-
 async function skillDetail(id: string): Promise<Record<string, unknown>> {
   if (!/^[a-zA-Z0-9._-]+$/u.test(id)) throw new Error('非法技能 ID')
   const root = path.join(SKILL_SOURCE, id)
   const text = await readFile(path.join(root, 'SKILL.md'), 'utf8')
-  return { id, path: path.join(root, 'SKILL.md'), meta: frontmatter(text), content: text.slice(0, 40_000) }
+  const site = await loadSiteRegistry()
+  let readme = ''
+  try { readme = (await readFile(path.join(root, 'README.md'), 'utf8')).slice(0, 40_000) } catch {}
+  return {
+    id,
+    path: path.join(root, 'SKILL.md'),
+    meta: frontmatter(text),
+    content: text.slice(0, 60_000),
+    readme,
+    files: await listSkillFiles(root),
+    site: site.skills.get(id) ?? null,
+    reportGroups: Object.fromEntries(site.reportGroups),
+    modules: site.modules.filter(module => valueRecords(module.skills).some(skill => valueText(skill.id) === id)),
+  }
 }
-
 async function installSkill(id: string): Promise<void> {
   if (!/^[a-zA-Z0-9._-]+$/u.test(id)) throw new Error('非法技能 ID')
   const source = path.join(SKILL_SOURCE, id)
@@ -496,7 +633,15 @@ function pullModel(executable: string, name: string, config: ModelConfig): Promi
   return new Promise((resolve) => {
     const child = spawn(executable, ['pull', name], {
       windowsHide: true,
-      env: { ...process.env, OLLAMA_HOST: ollamaRoot(config.baseUrl) },
+      env: {
+        ...process.env,
+        OLLAMA_HOST: ollamaRoot(config.baseUrl),
+        OLLAMA_KEEP_ALIVE: process.env.OLLAMA_KEEP_ALIVE ?? '30m',
+        OLLAMA_NUM_PARALLEL: process.env.OLLAMA_NUM_PARALLEL ?? '1',
+        OLLAMA_MAX_LOADED_MODELS: process.env.OLLAMA_MAX_LOADED_MODELS ?? '1',
+        OLLAMA_FLASH_ATTENTION: process.env.OLLAMA_FLASH_ATTENTION ?? '1',
+        OLLAMA_KV_CACHE_TYPE: process.env.OLLAMA_KV_CACHE_TYPE ?? 'q8_0',
+      },
     })
     let output = ''
     const append = (chunk: Buffer): void => { if (output.length < MAX_PULL_LOG) output += chunk.toString('utf8') }
@@ -715,6 +860,8 @@ export function apply(ctx: Context): void {
     }),
     listSkills: async () => ({ source: SKILL_SOURCE, skills: await listSkills() }),
     readSkill: async id => await skillDetail(id),
+    installSkill: async id => await installSkill(id),
+    uninstallSkill: async id => await uninstallSkill(id),
     runtimeRequest: async (path, init) => await runtimeRequest(path, init),
   }), 'auditox-local: MCP server')
 

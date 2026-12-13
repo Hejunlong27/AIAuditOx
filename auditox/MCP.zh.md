@@ -46,7 +46,9 @@ Token 只通过环境变量提供，不写入仓库。
 | --- | --- |
 | `auditox_harness_status` | 查看 Harness、模型网关、技能源和 Runtime 状态 |
 | `auditox_skill_list` | 列出本地技能库 |
-| `auditox_skill_read` | 读取指定 `SKILL.md` |
+| `auditox_skill_read` | 读取指定 `SKILL.md` 和官网技能详情 |
+| `auditox_skill_install` | 按技能 id 安装到本机 Harness 技能目录 |
+| `auditox_skill_uninstall` | 从本机 Harness 技能目录卸载，不修改技能源 |
 | `auditox_runtime_health` | 检查旧版 AuditOx Runtime |
 | `auditox_project_list` | 列出审计项目 |
 | `auditox_workpaper_trace` | 返回任务、计划、产物、审批和留痕 |

@@ -12,6 +12,8 @@ export interface AuditOxMcpDependencies {
   harnessStatus: () => Promise<unknown>
   listSkills: () => Promise<unknown>
   readSkill: (id: string) => Promise<unknown>
+  installSkill: (id: string) => Promise<void>
+  uninstallSkill: (id: string) => Promise<void>
   runtimeRequest: (path: string, init?: RequestInit) => Promise<unknown>
 }
 
@@ -36,6 +38,16 @@ const TOOLS = [
   {
     name: 'auditox_skill_read',
     description: 'Read one AuditOx SKILL.md definition by skill id.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'], additionalProperties: false },
+  },
+  {
+    name: 'auditox_skill_install',
+    description: 'Install one AuditOx skill from the local warehouse into the Harness skill directory.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'], additionalProperties: false },
+  },
+  {
+    name: 'auditox_skill_uninstall',
+    description: 'Uninstall one AuditOx skill from the Harness skill directory without changing the source warehouse.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'], additionalProperties: false },
   },
   {
@@ -91,6 +103,18 @@ async function executeTool(name: string, args: JsonRecord, deps: AuditOxMcpDepen
       return await deps.listSkills()
     case 'auditox_skill_read':
       return await deps.readSkill(text(args.id))
+    case 'auditox_skill_install': {
+      const id = text(args.id)
+      if (id === '') throw new Error('id is required')
+      await deps.installSkill(id)
+      return { ok: true, id, installed: true }
+    }
+    case 'auditox_skill_uninstall': {
+      const id = text(args.id)
+      if (id === '') throw new Error('id is required')
+      await deps.uninstallSkill(id)
+      return { ok: true, id, installed: false }
+    }
     case 'auditox_runtime_health':
       return await deps.runtimeRequest('/api/health')
     case 'auditox_project_list':

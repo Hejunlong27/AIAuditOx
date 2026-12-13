@@ -30,19 +30,19 @@ const dossierDefinition: SidebarRightTabDefinition = {
 
 const TOKENS: ThemeTokenOverrides = {
   '--dsw-alias-bg-base': { light: '#F5F8FA', dark: '#07131E' },
-  '--dsw-alias-bg-layer-1': { light: '#ffffff', dark: '#0D1F2D' },
-  '--dsw-alias-bg-layer-2': { light: '#EFF4F8', dark: '#153143' },
-  '--dsw-alias-bg-overlay': { light: '#ffffff', dark: '#102838' },
-  '--dsw-alias-border-l1': { light: 'rgba(13, 31, 45, .10)', dark: 'rgba(203, 216, 226, .15)' },
-  '--dsw-alias-border-l2': { light: 'rgba(13, 31, 45, .16)', dark: 'rgba(203, 216, 226, .24)' },
+  '--dsw-alias-bg-layer-1': { light: '#FFFFFF', dark: '#0D2232' },
+  '--dsw-alias-bg-layer-2': { light: '#EFF4F8', dark: '#112A3D' },
+  '--dsw-alias-bg-overlay': { light: '#FFFFFF', dark: '#0D2232' },
+  '--dsw-alias-border-l1': { light: '#D8E2E9', dark: '#294457' },
+  '--dsw-alias-border-l2': { light: '#BCCBD5', dark: '#3A5A6E' },
   '--dsw-alias-brand-primary': { light: '#14547F', dark: '#4C8FB5' },
-  '--dsw-alias-label-primary': { light: '#0D1F2D', dark: '#F5F8FA' },
-  '--dsw-alias-label-secondary': { light: '#46606F', dark: '#A9BCC8' },
+  '--dsw-alias-label-primary': { light: '#102A3A', dark: '#F5F8FA' },
+  '--dsw-alias-label-secondary': { light: '#4C6371', dark: '#B2C4D0' },
   '--dsw-alias-state-error-primary': { light: '#B03A30', dark: '#E58A82' },
-  '--dsw-alias-state-idle-primary': { light: '#7B93A3', dark: '#91A6B4' },
-  '--dsw-alias-state-success-primary': { light: '#15735A', dark: '#58B596' },
-  '--dsw-alias-state-warn-primary': { light: '#A65A0C', dark: '#D8B05B' },
-  '--dsw-specific-sidebar-fill': { light: 'rgba(255, 255, 255, .90)', dark: 'rgba(7, 19, 30, .86)' },
+  '--dsw-alias-state-idle-primary': { light: '#5E7280', dark: '#92A8B7' },
+  '--dsw-alias-state-success-primary': { light: '#2D6A4F', dark: '#65B58E' },
+  '--dsw-alias-state-warn-primary': { light: '#8A651F', dark: '#D9B25E' },
+  '--dsw-specific-sidebar-fill': { light: '#F8FAFC', dark: '#091823' },
 }
 
 /** Register AuditOx theme overrides and the shipped brand slot occupants. */
@@ -56,7 +56,7 @@ export function apply(ctx: ClientContext): void {
   }, 'ui-brand-auditox: global workbench surface')
   ctx.effect(
     () => ctx.theme.overrideTokens('@deepseek-ai/dsh-client-ui-brand-auditox', TOKENS),
-    'ui-brand-auditox: titanium blue palette',
+    'ui-brand-auditox: official deep-blue evidence palette',
   )
   ctx.slots.inject('shell.header', () =>
     ctx.slots.register({ name: 'shell.header', id: 'auditox-global-header', order: 10 }, () => createElement(AuditOxShellHeader, { layout: ctx.layout })),
