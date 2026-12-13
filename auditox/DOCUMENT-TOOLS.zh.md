@@ -144,6 +144,9 @@ Skill 不执行 OCR；Worker 不管理项目、会话和模型。
   lines.json      文本层或 OCR 行
   document.md     人工阅读版
   review.md       复核清单
+  reviewed.json   人工复核后的有效版本
+  review.json     复核记录
+  revisions.jsonl 追加式修订历史
   raw/            OCR 原始产物
 ```
 

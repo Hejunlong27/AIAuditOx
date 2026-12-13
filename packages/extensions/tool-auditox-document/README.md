@@ -12,6 +12,10 @@ The `bank_statement` profile supports CSV/TSV, XLSX/XLSM, text or scanned PDF, a
 
 Contract, invoice, and receipt extraction reuse the local `doc-ocr-extract` engine and wrap results in the unified `auditox.document.v1` envelope.
 
+## Human review
+
+`auditox_document_review` records corrections without mutating the raw extraction. It writes `reviewed.json`, `review.json`, and append-only `revisions.jsonl`. Bank statement corrections rerun balance continuity and opening-to-closing checks.
+
 Configuration uses `AUDITOX_DOCUMENT_PYTHON`, `AUDITOX_SKILL_LIBRARY`, and `AUDITOX_DOCUMENT_OUTPUT` when discovery from the workspace is not appropriate.
 
 The worker is stateless. It does not own agent sessions, call a model, or mutate uncertain values.

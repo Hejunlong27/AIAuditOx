@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from auditox_document import extract_bank_statement, extract_receipt
+from auditox_document import extract_bank_statement, extract_receipt, validate_statement
 
 VERSION = "1.0.0"
 PROFILE_VERSION = "1.0.0"
@@ -671,6 +671,147 @@ def extract_document(args: argparse.Namespace) -> dict[str, Any]:
     return summary
 
 
+def deep_merge(base: Any, patch: Any) -> Any:
+    if isinstance(base, dict) and isinstance(patch, dict):
+        result = {key: value for key, value in base.items()}
+        for key, value in patch.items():
+            result[key] = deep_merge(result.get(key), value)
+        return result
+    return patch
+
+
+def apply_bank_review(profile: dict[str, Any], corrections: dict[str, Any], reviewer: str, reviewed_at: str) -> dict[str, Any]:
+    reviewed = json.loads(json.dumps(profile, ensure_ascii=False))
+    fields = reviewed.setdefault("fields", {})
+    field_updates = corrections.get("fields") or {}
+    if not isinstance(field_updates, dict):
+        raise WorkerError("corrections.fields must be an object")
+    for name, value in field_updates.items():
+        existing = fields.get(name) if isinstance(fields.get(name), dict) else {}
+        field = dict(existing)
+        field["value"] = value
+        field["source"] = "human_review"
+        field["reviewer"] = reviewer
+        field["reviewed_at"] = reviewed_at
+        fields[name] = field
+    rows = reviewed.setdefault("rows", [])
+    if not isinstance(rows, list):
+        raise WorkerError("profile.rows is not an array")
+    by_index = {int(row.get("index")): row for row in rows if isinstance(row, dict) and row.get("index") is not None}
+    row_updates = corrections.get("rows") or []
+    if not isinstance(row_updates, list):
+        raise WorkerError("corrections.rows must be an array")
+    for update in row_updates:
+        if not isinstance(update, dict) or update.get("index") is None:
+            raise WorkerError("each row correction requires index")
+        index = int(update["index"])
+        if index not in by_index:
+            raise WorkerError(f"row correction index not found: {index}")
+        patch = update.get("patch") or {}
+        if not isinstance(patch, dict):
+            raise WorkerError("row correction patch must be an object")
+        by_index[index].update(patch)
+        by_index[index]["source"] = "human_review"
+        by_index[index]["reviewer"] = reviewer
+        by_index[index]["reviewed_at"] = reviewed_at
+    remove = {int(index) for index in corrections.get("remove_rows") or []}
+    if remove:
+        rows = [row for row in rows if int(row.get("index", -1)) not in remove]
+    additions = corrections.get("add_rows") or []
+    if not isinstance(additions, list):
+        raise WorkerError("corrections.add_rows must be an array")
+    next_index = max((int(row.get("index", 0)) for row in rows), default=0) + 1
+    for addition in additions:
+        if not isinstance(addition, dict):
+            raise WorkerError("each added row must be an object")
+        row = dict(addition)
+        row["index"] = int(row.get("index") or next_index)
+        next_index = max(next_index + 1, row["index"] + 1)
+        row["source"] = "human_review"
+        row["reviewer"] = reviewer
+        row["reviewed_at"] = reviewed_at
+        rows.append(row)
+    reviewed["rows"] = rows
+    checks = validate_statement(fields, rows)
+    reviewed["checks"] = checks
+    reviewed["review"] = {"status": checks["disposition"], "items": checks["review_items"]}
+    return reviewed
+
+
+def review_document(args: argparse.Namespace) -> dict[str, Any]:
+    document_path = Path(args.document_json).expanduser().resolve()
+    corrections_path = Path(args.corrections).expanduser().resolve()
+    if not document_path.is_file() or document_path.name != "document.json":
+        raise WorkerError("document-json must point to an extraction document.json")
+    if not corrections_path.is_file():
+        raise WorkerError("corrections file not found")
+    envelope = read_json(document_path)
+    corrections = read_json(corrections_path)
+    if not isinstance(corrections, dict):
+        raise WorkerError("corrections must be a JSON object")
+    reviewer = str(args.reviewer).strip()
+    if reviewer == "":
+        raise WorkerError("reviewer is required")
+    reviewed_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    document_type = str((envelope.get("classification") or {}).get("type") or "generic")
+    original_profile = envelope.get("profile") or {}
+    if document_type == "bank_statement":
+        reviewed_profile = apply_bank_review(original_profile, corrections, reviewer, reviewed_at)
+    else:
+        profile_patch = corrections.get("profile_patch") or corrections
+        if not isinstance(profile_patch, dict):
+            raise WorkerError("profile_patch must be an object")
+        reviewed_profile = deep_merge(original_profile, profile_patch)
+    reviewed_envelope = json.loads(json.dumps(envelope, ensure_ascii=False))
+    reviewed_envelope["profile"] = reviewed_profile
+    reviewed_envelope["review"] = reviewed_profile.get("review") or envelope.get("review")
+    reviewed_envelope["reviewed_from_sha256"] = sha256_file(document_path)
+    reviewed_envelope["reviewed_by"] = reviewer
+    reviewed_envelope["reviewed_at"] = reviewed_at
+    reviewed_path = document_path.parent / "reviewed.json"
+    write_json(reviewed_path, reviewed_envelope)
+    revision_id = f"REV-{int(time.time() * 1000)}-{reviewer.replace(' ', '_')[:24]}"
+    review_record = {
+        "schema": "auditox.document-review.v1",
+        "revision_id": revision_id,
+        "document_id": (envelope.get("document") or {}).get("id"),
+        "document_sha256": (envelope.get("document") or {}).get("sha256"),
+        "source_document_json": str(document_path),
+        "reviewed_document_json": str(reviewed_path),
+        "reviewed_from_sha256": reviewed_envelope["reviewed_from_sha256"],
+        "reviewed_document_sha256": sha256_file(reviewed_path),
+        "reviewer": reviewer,
+        "comment": str(args.comment or ""),
+        "reviewed_at": reviewed_at,
+        "corrections": corrections,
+        "status": (reviewed_profile.get("review") or {}).get("status"),
+        "checks": reviewed_profile.get("checks") or {},
+    }
+    review_path = document_path.parent / "review.json"
+    write_json(review_path, review_record)
+    revisions_path = document_path.parent / "revisions.jsonl"
+    with revisions_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(review_record, ensure_ascii=False, default=str) + "\n")
+    (document_path.parent / "review.md").write_text(
+        render_review_markdown(envelope.get("document") or {}, reviewed_profile),
+        encoding="utf-8",
+    )
+    return {
+        "schema": "auditox.document-review-summary.v1",
+        "revision_id": revision_id,
+        "document_id": (envelope.get("document") or {}).get("id"),
+        "document_type": document_type,
+        "reviewer": reviewer,
+        "reviewed_at": reviewed_at,
+        "status": review_record["status"],
+        "checks": review_record["checks"],
+        "artifacts": {
+            "reviewed_document": str(reviewed_path),
+            "review_record": str(review_path),
+            "revisions": str(revisions_path),
+            "review_markdown": str(document_path.parent / "review.md"),
+        },
+    }
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="AuditOx document extraction worker")
     subcommands = parser.add_subparsers(dest="command", required=True)
@@ -682,6 +823,11 @@ def build_parser() -> argparse.ArgumentParser:
     extract.add_argument("--device", default="auto", choices=("auto", "gpu", "cpu"))
     extract.add_argument("--dpi", type=int, default=200)
     extract.add_argument("--timeout", type=int, default=600)
+    review = subcommands.add_parser("review", help="record human review corrections")
+    review.add_argument("--document-json", required=True)
+    review.add_argument("--corrections", required=True)
+    review.add_argument("--reviewer", required=True)
+    review.add_argument("--comment", default="")
     return parser
 
 
@@ -691,6 +837,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "extract":
             result = extract_document(args)
+            print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+            return 0
+        if args.command == "review":
+            result = review_document(args)
             print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
             return 0
         raise WorkerError(f"unknown command: {args.command}")

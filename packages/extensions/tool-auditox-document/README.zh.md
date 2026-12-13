@@ -52,6 +52,26 @@ $DSH_HOME/auditox/documents/<DOC-ID>/
 
 合同、发票和票据继续复用本地 `doc-ocr-extract` 识别引擎，并统一包装为 `auditox.contract.v1`、`auditox.invoice.v1`、`auditox.receipt.v1`。
 
+## 人工复核
+
+### `auditox_document_review`
+
+对提取结果记录人工修正，不覆盖原始 `document.json`：
+
+- 输出 `reviewed.json`：应用修正后的有效版本；
+- 输出 `review.json`：复核人、意见、源文件摘要和修正内容；
+- 追加写入 `revisions.jsonl`：修订历史；
+- 银行流水修正后自动重跑余额链和期初期末勾稽。
+
+银行流水修正格式：
+
+```json
+{
+  "fields": { "closing_balance": 1200 },
+  "rows": [{ "index": 1, "patch": { "balance": 1200 } }]
+}
+```
+
 ## 配置
 
 ```yaml

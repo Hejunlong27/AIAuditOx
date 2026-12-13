@@ -41,6 +41,7 @@
 - 银行流水支持 CSV、XLSX、文本 PDF、扫描 PDF 和图片；
 - 输出账户、期间、期初/期末、交易行、借贷合计、余额连续性和复核状态；
 - 合同、发票、票据统一包装为 `auditox.document.v1` 证据协议。
+- 人工修正通过 uditox_document_review 生成 eviewed.json 和追加式 evisions.jsonl，不覆盖原始识别结果。
 
 详见 [DOCUMENT-TOOLS.zh.md](./DOCUMENT-TOOLS.zh.md)。
 

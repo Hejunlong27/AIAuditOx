@@ -1,7 +1,8 @@
 /** AuditOx model-facing document extraction tools backed by a local worker. */
 import { execFile } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { stat } from 'node:fs/promises'
+import { rm, stat, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,6 +36,12 @@ export interface ExtractDocumentArgs {
   device?: 'auto' | 'gpu' | 'cpu'
   output_dir?: string
   project_id?: string
+}
+export interface ReviewDocumentArgs {
+  document_path: string
+  reviewer: string
+  comment?: string
+  corrections: Record<string, unknown>
 }
 
 interface ProcessResult {
@@ -156,6 +163,38 @@ export async function extractDocument(
   return parseSummary(result.stdout)
 }
 
+/** Record a human review revision without overwriting the original extraction. */
+export async function reviewDocument(
+  args: ReviewDocumentArgs,
+  config: AuditOxDocumentConfig,
+  signal: AbortSignal,
+): Promise<JsonValue> {
+  const documentPath = path.resolve(args.document_path)
+  const info = await stat(documentPath).catch(() => undefined)
+  if (info?.isFile() !== true) throw new Error(`AuditOx document JSON is not a file: ${documentPath}`)
+  const reviewer = args.reviewer.trim()
+  if (reviewer === '') throw new Error('AuditOx document review requires reviewer')
+  const python = resolvePython(config)
+  const correctionsPath = path.join(path.dirname(documentPath), `.review-${randomUUID()}.json`)
+  await writeFile(correctionsPath, JSON.stringify(args.corrections), 'utf8')
+  try {
+    const result = await runProcess(python, [
+      WORKER_PATH,
+      'review',
+      '--document-json', documentPath,
+      '--corrections', correctionsPath,
+      '--reviewer', reviewer,
+      '--comment', args.comment ?? '',
+    ], {
+      signal,
+      timeout: (config.timeoutMs ?? DEFAULT_TIMEOUT_MS) + 5_000,
+      env: { ...process.env, DSH_HOME, PYTHONIOENCODING: 'utf-8' },
+    })
+    return parseSummary(result.stdout)
+  } finally {
+    await rm(correctionsPath, { force: true }).catch(() => undefined)
+  }
+}
 const jsonOutput = {
   schema: { type: 'json' as const },
   render: (_args: unknown, value: JsonValue) => [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }],
@@ -193,6 +232,42 @@ export function apply(ctx: Context, config: AuditOxDocumentConfig = {}): void {
         toolName: 'auditox_document_extract',
         args: { ...args },
         execute: async () => await extractDocument(args, config, exec.signal),
+      })
+    },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'auditox_document_review',
+    description:
+      'Record a human review revision for an extracted document. The original document.json remains '
+      + 'unchanged; the worker writes reviewed.json, review.json, and an append-only revisions.jsonl. '
+      + 'For bank statements, corrections.fields and corrections.rows recalculate balance checks.',
+    parameters: {
+      document_path: { type: 'string', required: true, description: 'Path to the extraction document.json.' },
+      reviewer: { type: 'string', required: true, description: 'Reviewer name or identity.' },
+      comment: { type: 'string', description: 'Review comment.' },
+      corrections: {
+        type: 'object',
+        required: true,
+        description:
+          'Bank statement: {fields, rows, add_rows, remove_rows}. Other profiles: {profile_patch}.',
+        additionalProperties: true,
+        properties: {
+          fields: { type: 'object', additionalProperties: true },
+          rows: { type: 'array', items: { type: 'object', additionalProperties: true } },
+          add_rows: { type: 'array', items: { type: 'object', additionalProperties: true } },
+          remove_rows: { type: 'array', items: { type: 'number' } },
+          profile_patch: { type: 'object', additionalProperties: true },
+        },
+      },
+    },
+    output: jsonOutput,
+    async execute(args, exec) {
+      return await traceTool({
+        action: 'document.review',
+        toolName: 'auditox_document_review',
+        args: { ...args },
+        execute: async () => await reviewDocument(args, config, exec.signal),
       })
     },
   }))
