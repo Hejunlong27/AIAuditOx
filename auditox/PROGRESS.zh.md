@@ -1,6 +1,6 @@
 # AIAuditOx HARNESS 开发进度
 
-> 更新时间：**2026-12-13**
+> 更新时间：**2026-12-14**
 > 当前版本：**v0.2.3-alpha.2**
 > 进度口径：只把已进入 `main` 或已发布 Release 的能力标记为完成；开发中、设计中和外部依赖事项单独列出。
 
@@ -10,7 +10,7 @@ AIAuditOx HARNESS 已从“审计技能包 + Runtime 原型”进入“本地 AI
 
 当前仍处于 **alpha** 阶段。产品链路可运行，但通用审计数据仓库、跨平台发布、Windows 代码签名和更广泛的技能覆盖仍在推进。
 
-通用文档底座已开始落地：DSH 原生文档工具已接入银行流水结构化、余额连续性和期初期末勾稽；合同、发票和票据通过统一 `auditox.document.v1` 协议接入。下一步是以银行存款作为首个通用工具到审计 Skill 的闭环验收。
+通用文档底座已开始落地：DSH 原生文档工具已接入银行流水结构化、余额连续性、期初期末勾稽和可追溯人工复核；合同、发票和票据通过统一 `auditox.document.v1` 协议接入。原始提取保持不可变，复核生成 `reviewed.json` 并追加 `revisions.jsonl`。下一步是以银行存款作为首个通用工具到审计 Skill 的闭环验收。
 
 ## 二、已完成能力
 
@@ -33,6 +33,8 @@ AIAuditOx HARNESS 已从“审计技能包 + Runtime 原型”进入“本地 AI
 - `auditox_harness_status`
 - `auditox_skill_list`
 - `auditox_skill_read`
+- `auditox_skill_install`
+- `auditox_skill_uninstall`
 - `auditox_runtime_health`
 - `auditox_project_list`
 - `auditox_workpaper_trace`
@@ -62,6 +64,7 @@ AIAuditOx HARNESS 已从“审计技能包 + Runtime 原型”进入“本地 AI
 | 2026-11-28 | `v0.2.3-alpha.2` Windows x64 便携版与安装版发布 |
 | 2026-11-29 | 统一 GitHub README、About、Topics 与开发进度入口 |
 | 2026-12-13 | 工作台重构；新增 Qwen4；新增 DSH 原生文档工具和银行流水结构化 v1 |
+| 2026-12-14 | 新增可追溯文档人工复核、`reviewed.json`、`revisions.jsonl` 和异常/缺字段黄金样本 |
 
 ## 五、验证口径
 
@@ -71,6 +74,7 @@ AIAuditOx HARNESS 已从“审计技能包 + Runtime 原型”进入“本地 AI
 npx pnpm@11.28.5 run build
 npx pnpm@11.28.5 run typecheck
 npx pnpm@11.28.5 exec vitest run `
+  packages/extensions/tool-auditox-document/tests/document-tool.spec.ts `
   packages/extensions/auditox-local-services/tests/mcp.spec.ts `
   packages/extensions/tool-auditox-runtime/tests/trace.spec.ts
 ```
@@ -97,6 +101,7 @@ npx pnpm@11.28.5 exec vitest run `
 - [Skill × Tool 融合架构](./SKILL-TOOL-ARCHITECTURE.zh.md)
 - [财务数据包与项目数据库](./DATA-PACKAGE-ARCHITECTURE.zh.md)
 - [MCP 接口](./MCP.zh.md)
+- [文档工具协议](./DOCUMENT-TOOLS.zh.md)
 - [第三方声明](../THIRD_PARTY_NOTICES.md)
 - [上游开源致谢](../ACKNOWLEDGEMENTS.zh.md)
 
