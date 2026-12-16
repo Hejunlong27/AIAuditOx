@@ -4,7 +4,7 @@
 
 > 一切审计程序皆可 Skill 化。
 
-> **开发进度**：[查看当前状态与后续路线（2026-11-29）](./auditox/PROGRESS.zh.md)
+> **开发进度**：[查看当前状态与后续路线（2026-12-14）](./auditox/PROGRESS.zh.md)
 
 审小牛 AIAuditOx HARNESS 是一套面向审计项目组的本地 AI Audit Harness。它把审计程序逻辑、确定性执行工具、项目数据库、证据链和复核留痕组织在同一个工作区中，既能作为审计人员的工作台，也能作为其他 Agent 可调用的本地审计能力层。
 
@@ -60,12 +60,20 @@
 - 按需安装、卸载到本地 Harness 技能目录；
 - 技能事实源保持独立，界面只消费镜像。
 
+### 通用文档工具
+
+- `auditox_document_extract`：把银行流水、合同、发票、票据和通用文档转换为统一的 `auditox.document.v1` 证据结构；
+- 银行流水支持 CSV/TSV、XLSX/XLSM、文本 PDF、扫描 PDF 和常见图片格式；
+- 提取账户、期间、期初/期末、交易日期、摘要、对方户名、借方/贷方、余额、流水号、页面、坐标和置信度；
+- 自动执行逐行余额连续性、期初期末勾稽、日期越界、重复交易和未解析行检查；
+- `auditox_document_review`：记录人工修正，原始 `document.json` 保持不可变，生成 `reviewed.json`、`review.json` 和追加式 `revisions.jsonl`。
+
 ### 本地模型
 
 - 检测 CPU、内存、磁盘、NVIDIA/Windows 显卡；
 - 检测 Ollama 安装和运行状态；
 - 一键配置 Ollama、启动或关闭本地推理；
-- 推荐适配本机硬件的轻量语言模型和视觉模型；
+- 推荐 Qwen4 35B-A3B、Qwen3.5 等适配本机硬件的模型；
 - 自定义 OpenAI 兼容地址、模型名和可选 API Key；
 - 通过本地网关把当前模型接入 Agent；
 - 上传 GGUF 或从本机路径导入已下载模型。
@@ -114,6 +122,8 @@ http://127.0.0.1:11436/mcp
 | `auditox_harness_status` | Harness、模型网关、技能源和 Runtime 状态 |
 | `auditox_skill_list` | 列出本地技能 |
 | `auditox_skill_read` | 读取指定 `SKILL.md` |
+| `auditox_skill_install` | 安装指定技能到本地 Harness 技能目录 |
+| `auditox_skill_uninstall` | 从本地 Harness 技能目录卸载技能 |
 | `auditox_runtime_health` | 检查审计 Runtime |
 | `auditox_project_list` | 列出审计项目 |
 | `auditox_workpaper_trace` | 返回任务、计划、产物、审批和留痕 |
@@ -129,6 +139,7 @@ http://127.0.0.1:11436/mcp
 - Windows 10/11、macOS 或 Linux；
 - Node.js `^24.22.3` 或 `>=26.13.1`；
 - pnpm `11.28.5`；
+- 通用文档识别 Worker 的 Python 3.10–3.12 环境（默认使用工作区 `../skill-tools/ocr-venv`，可由 `AUDITOX_DOCUMENT_PYTHON` 覆盖）；
 - 旧版 AuditOx Runtime 的 Python 环境（默认从工作区 `../agent-runtime` 读取）。
 
 ### 启动
@@ -163,6 +174,8 @@ http://127.0.0.1:11435/v1
 | --- | --- | --- |
 | `AUDITOX_RUNTIME_URL` | 旧版审计 Runtime 地址 | `http://127.0.0.1:8765` |
 | `AUDITOX_SKILL_LIBRARY` | 技能镜像目录 | `../skill-library` |
+| `AUDITOX_DOCUMENT_PYTHON` | 文档识别 Worker 的 Python 解释器 | 自动查找 `../skill-tools/ocr-venv` |
+| `AUDITOX_DOCUMENT_OUTPUT` | 文档识别产物目录 | `$DSH_HOME/auditox/documents` |
 | `AUDITOX_MCP_PORT` | MCP 服务端口 | `11436` |
 | `AUDITOX_MCP_TOKEN` | MCP Bearer Token，可选 | 空 |
 | `AUDITOX_TRACE_FILE` | Trace Ledger 文件 | `$DSH_HOME/auditox-traces/workpapers.jsonl` |
@@ -187,6 +200,9 @@ packages/client/ui-auditox-workbench/
 
 packages/extensions/tool-auditox-runtime/
   项目、任务、审批、底稿和 Trace 工具桥
+
+packages/extensions/tool-auditox-document/
+  文档识别、银行流水结构化、人工复核与修订留痕
 
 packages/extensions/auditox-local-services/
   本地模型、SkillHub、MCP 服务
@@ -214,15 +230,17 @@ npx pnpm@11.28.5 run build
 # 类型检查
 npx pnpm@11.28.5 run typecheck
 
-# MCP / Trace 定向测试
+# 文档 / MCP / Trace 定向测试
 npx pnpm@11.28.5 exec vitest run `
+  packages/extensions/tool-auditox-document/tests/document-tool.spec.ts `
   packages/extensions/auditox-local-services/tests/mcp.spec.ts `
   packages/extensions/tool-auditox-runtime/tests/trace.spec.ts
 
 # 代码检查
 npx pnpm@11.28.5 exec oxlint packages/extensions/auditox-local-services/src `
   packages/extensions/auditox-trace/src `
-  packages/extensions/tool-auditox-runtime/src
+  packages/extensions/tool-auditox-runtime/src `
+  packages/extensions/tool-auditox-document/src
 ```
 
 ## 安全边界

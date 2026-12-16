@@ -4,7 +4,7 @@
 
 > Every audit procedure can become a Skill.
 
-> **Development progress**: [Current status and roadmap (2026-11-29)](./auditox/PROGRESS.zh.md)
+> **Development progress**: [Current status and roadmap (2026-12-14)](./auditox/PROGRESS.zh.md)
 
 AuditOx AIAuditOx HARNESS is a local-first AI audit harness for audit engagement teams. It combines audit procedure logic, deterministic execution tools, project data, evidence and review traceability in one workspace. It is both an auditor desktop workspace and a local audit capability layer for other agents.
 
@@ -59,12 +59,20 @@ Financial statements / ledgers / invoices / contracts / source files
 - install and uninstall skills into the local Harness skill directory;
 - skills remain a separate, versioned fact source.
 
+### Document tools
+
+- `auditox_document_extract` converts bank statements, contracts, invoices, receipts and generic documents into the unified `auditox.document.v1` evidence envelope;
+- bank statements support CSV/TSV, XLSX/XLSM, text PDF, scanned PDF and common image formats;
+- extracts account, period, opening/closing balance, transaction rows, counterparties, debit/credit movements, balance, reference, page, coordinates and confidence;
+- performs deterministic running-balance, opening-to-closing, date-range, duplicate-row and unparsed-row checks;
+- `auditox_document_review` records corrections without mutating `document.json`, writing `reviewed.json`, `review.json` and append-only `revisions.jsonl`.
+
 ### Local models
 
 - CPU, memory, disk and GPU detection;
 - Ollama installation and status detection;
 - one-click local model start/stop;
-- hardware-aware model recommendations;
+- hardware-aware model recommendations, including Qwen4 35B-A3B and Qwen3.5;
 - custom OpenAI-compatible endpoint, model name and optional API key;
 - local model gateway for the agent;
 - GGUF upload and local-path import.
@@ -92,7 +100,7 @@ Default endpoint:
 http://127.0.0.1:11436/mcp
 ```
 
-Available tools include Harness status, skill listing/reading, Runtime health, project listing, workpaper trace, workpaper export and guided-stage execution.
+Available tools include Harness status, skill listing, reading, installation and removal, Runtime health, project listing, workpaper trace, workpaper export and guided-stage execution.
 
 See [auditox/MCP.zh.md](./auditox/MCP.zh.md).
 
@@ -117,6 +125,7 @@ On first launch, open **Local Models** to configure Ollama, a custom model endpo
 - Windows 10/11, macOS or Linux;
 - Node.js `^24.22.3` or `>=26.13.1`;
 - pnpm `11.28.5`;
+- a Python 3.10–3.12 environment for the document worker (the workspace defaults to `../skill-tools/ocr-venv`; override with `AUDITOX_DOCUMENT_PYTHON`);
 - a Python environment for the legacy AuditOx Runtime (default sibling `../agent-runtime`).
 
 ```powershell
@@ -140,6 +149,8 @@ MCP:            http://127.0.0.1:11436/mcp
 | --- | --- | --- |
 | `AUDITOX_RUNTIME_URL` | Legacy Audit Runtime URL | `http://127.0.0.1:8765` |
 | `AUDITOX_SKILL_LIBRARY` | Skill mirror directory | `../skill-library` |
+| `AUDITOX_DOCUMENT_PYTHON` | Python interpreter for the document worker | auto-discovers `../skill-tools/ocr-venv` |
+| `AUDITOX_DOCUMENT_OUTPUT` | Root directory for extraction artifacts | `$DSH_HOME/auditox/documents` |
 | `AUDITOX_MCP_PORT` | MCP port | `11436` |
 | `AUDITOX_MCP_TOKEN` | Optional MCP Bearer Token | empty |
 | `AUDITOX_TRACE_FILE` | Trace ledger file path | `$DSH_HOME/auditox-traces/workpapers.jsonl` |
@@ -152,6 +163,7 @@ auditox/                          Product configuration and operating docs
 packages/client/ui-brand-auditox/ Brand, website palette, home and audit dossier
 packages/client/ui-auditox-workbench/ Local models and SkillHub UI
 packages/extensions/tool-auditox-runtime/ Runtime bridge and workpaper trace tools
+packages/extensions/tool-auditox-document/ Document extraction, bank statement structure and review
 packages/extensions/auditox-local-services/ Local model, SkillHub and MCP service
 packages/extensions/auditox-trace/ Shared append-only trace ledger
 ```
@@ -172,6 +184,7 @@ It remains connected through the Runtime bridge rather than being duplicated int
 npx pnpm@11.28.5 run build
 npx pnpm@11.28.5 run typecheck
 npx pnpm@11.28.5 exec vitest run `
+  packages/extensions/tool-auditox-document/tests/document-tool.spec.ts `
   packages/extensions/auditox-local-services/tests/mcp.spec.ts `
   packages/extensions/tool-auditox-runtime/tests/trace.spec.ts
 ```
@@ -192,6 +205,7 @@ npx pnpm@11.28.5 exec vitest run `
 - [Skill × Tool architecture](./auditox/SKILL-TOOL-ARCHITECTURE.zh.md)
 - [Financial data package architecture](./auditox/DATA-PACKAGE-ARCHITECTURE.zh.md)
 - [MCP endpoint](./auditox/MCP.zh.md)
+- [Document tools protocol](./auditox/DOCUMENT-TOOLS.zh.md)
 - [Third-party notices](./THIRD_PARTY_NOTICES.md)
 - [Upstream acknowledgements](./ACKNOWLEDGEMENTS.md)
 
