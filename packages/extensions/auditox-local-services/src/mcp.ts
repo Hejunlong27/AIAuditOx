@@ -4,7 +4,7 @@ import { traceTool } from '@deepseek-ai/dsh-auditox-trace'
 
 const DEFAULT_PORT = 11436
 const MAX_REQUEST_BYTES = 2 * 1024 * 1024
-const VERSION = '0.2.3-alpha.2'
+const VERSION = '0.2.4-alpha.1'
 
 type JsonRecord = Record<string, unknown>
 

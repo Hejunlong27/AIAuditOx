@@ -849,7 +849,7 @@ export function apply(ctx: Context): void {
   ctx.effect(() => startAuditOxMcpServer({
     harnessStatus: async () => ({
       name: '审小牛AIAuditOx HARNESS',
-      version: '0.2.3-alpha.2',
+      version: '0.2.4-alpha.1',
       platform: process.platform,
       arch: process.arch,
       modelGateway: MODEL_GATEWAY_URL,

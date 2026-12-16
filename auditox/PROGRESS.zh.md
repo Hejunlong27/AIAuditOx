@@ -1,7 +1,7 @@
 # AIAuditOx HARNESS 开发进度
 
 > 更新时间：**2026-12-14**
-> 当前版本：**v0.2.3-alpha.2**
+> 当前版本：**v0.2.4-alpha.1**
 > 进度口径：只把已进入 `main` 或已发布 Release 的能力标记为完成；开发中、设计中和外部依赖事项单独列出。
 
 ## 一、当前阶段
@@ -25,7 +25,7 @@ AIAuditOx HARNESS 已从“审计技能包 + Runtime 原型”进入“本地 AI
 | 审计工具 | ✅ | 任务执行、人工审批、底稿生成、产物/证据/Trace 查询 |
 | MCP | ✅ | 本地回环接口，提供 Harness、技能、项目、底稿和引导阶段工具 |
 | 执行留痕 | ✅ | 工作底稿 SHA-256 与 append-only JSONL 哈希链 Trace Ledger |
-| Windows 交付 | ✅ | `v0.2.3-alpha.2` 便携版和安装版已发布 |
+| Windows 交付 | ✅ | `v0.2.4-alpha.1` 便携版和安装版已发布 |
 | 通用文档工具 v1 | 🟡 | 银行流水结构化、勾稽和人工复核已实现；合同、发票、票据已统一协议，黄金样本仍待扩充 |
 
 ### 当前 MCP 工具
@@ -65,6 +65,7 @@ AIAuditOx HARNESS 已从“审计技能包 + Runtime 原型”进入“本地 AI
 | 2026-11-29 | 统一 GitHub README、About、Topics 与开发进度入口 |
 | 2026-12-13 | 工作台重构；新增 Qwen4；新增 DSH 原生文档工具和银行流水结构化 v1 |
 | 2026-12-14 | 新增可追溯文档人工复核、`reviewed.json`、`revisions.jsonl` 和异常/缺字段黄金样本 |
+| 2026-12-16 | 发布 `v0.2.4-alpha.1` Windows x64 便携版与安装版 |
 
 ## 五、验证口径
 

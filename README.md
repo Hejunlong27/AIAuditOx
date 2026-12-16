@@ -136,11 +136,11 @@ http://127.0.0.1:11436/mcp
 
 不想配置开发环境，直接下载 Windows x64 便携版：
 
-[**下载 AIAuditOx Windows x64 便携版**](https://github.com/Hejunlong27/AIAuditOx/releases/download/v0.2.3-alpha.2/AIAuditOx-0.2.3-alpha.2-win-x64-portable-unsigned.exe)
+[**下载 AIAuditOx Windows x64 便携版**](https://github.com/Hejunlong27/AIAuditOx/releases/download/v0.2.4-alpha.1/AIAuditOx-0.2.4-alpha.1-win-x64-portable-unsigned.exe)
 
 双击 `.exe` 即可运行，不需要安装 Node.js、pnpm、Python，也不需要执行安装向导。首次启动会先解压内置运行时，耗时取决于磁盘速度。
 
-如需安装到本机，也可以下载 [安装版](https://github.com/Hejunlong27/AIAuditOx/releases/download/v0.2.3-alpha.2/AIAuditOx-0.2.3-alpha.2-win-x64-unsigned.exe) · [发布说明](https://github.com/Hejunlong27/AIAuditOx/releases/tag/v0.2.3-alpha.2) · [SHA-256](https://github.com/Hejunlong27/AIAuditOx/releases/download/v0.2.3-alpha.2/SHA256SUMS.txt)
+如需安装到本机，也可以下载 [安装版](https://github.com/Hejunlong27/AIAuditOx/releases/download/v0.2.4-alpha.1/AIAuditOx-0.2.4-alpha.1-win-x64-unsigned.exe) · [发布说明](https://github.com/Hejunlong27/AIAuditOx/releases/tag/v0.2.4-alpha.1) · [SHA-256](https://github.com/Hejunlong27/AIAuditOx/releases/download/v0.2.4-alpha.1/SHA256SUMS.txt)
 
 首次打开后进入“本地模型”配置 Ollama、自定义模型地址或导入本机 GGUF 文件。
 
