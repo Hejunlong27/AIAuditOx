@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-auditox-local-services",
   "description": "Local AuditOx hardware, model and skill services for the desktop Harness",
-  "version": "0.2.3-alpha.2",
+  "version": "0.2.4-alpha.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Hejunlong27/AIAuditOx.git",

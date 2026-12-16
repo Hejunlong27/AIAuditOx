@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-tool-auditox-document",
   "description": "AuditOx document extraction tools backed by a local deterministic Python worker",
-  "version": "0.2.3-alpha.2",
+  "version": "0.2.4-alpha.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Hejunlong27/AIAuditOx.git",
